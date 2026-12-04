@@ -1,0 +1,2607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>GIMS — Ground Improvement Management System</title>
+<meta name="description" content="Track and manage student Ground Improvement sessions: schedules, OIC sessions, history and reports.">
+<meta name="theme-color" content="#F4F5FA">
+<script>
+/* Apply the saved (or system) theme before first paint so there is no light/dark flash. */
+(function(){
+  var t=null;
+  try{ t=localStorage.getItem('gims-theme'); }catch(e){}
+  if(!t){ t=(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
+  document.documentElement.setAttribute('data-theme', t);
+  var m=document.querySelector('meta[name="theme-color"]');
+  if(m) m.setAttribute('content', t==='dark' ? '#080B14' : '#F4F5FA');
+})();
+</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="logo-192.png">
+<link rel="apple-touch-icon" href="logo-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GIMS">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   GIMS v2 — design system
+   Light + dark themes driven by CSS variables. Theme is set on <html>
+   via data-theme="light|dark" (see the tiny script in <head>).
+   Legacy token names (--navy, --amber…) are kept as aliases so older
+   inline styles in the JS templates keep working.
+   ===================================================================== */
+:root{
+  color-scheme:light;
+  --logo:url(data:image/jpeg;base64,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);
+
+  /* surfaces */
+  --bg:#F4F5FA; --panel:#FFFFFF; --panel-2:#F7F8FC;
+  --line:#E4E7F0; --line-soft:#EEF0F6;
+  /* text */
+  --text:#0F172A; --muted:#64708A; --faint:#98A2B8;
+  /* brand (indigo → violet, picked to match the Infotech logo) */
+  --brand:#4F46E5; --brand-2:#4338CA; --brand-link:#4338CA; --brand-soft:#EEEFFF;
+  --brand-grad:linear-gradient(135deg,#6366F1 0%,#7C3AED 55%,#C026D3 100%);
+  /* status colors: text/tint pairs + solid versions for toasts */
+  --amber:#F59E0B; --amber-dark:#B45309; --amber-bg:#FFF4DB;
+  --orange:#C2410C; --orange-bg:#FFEBD9;
+  --green:#047857; --green-bg:#E4F7EE;
+  --blue:#1D4ED8; --blue-bg:#E7EFFE;
+  --red:#C62828; --red-bg:#FDECEC;
+  --grey:#5B6478; --grey-bg:#EDEFF5;
+  --green-solid:#15803D; --red-solid:#DC2626; --amber-solid:#D97706;
+  /* legacy aliases */
+  --navy:var(--brand); --navy-2:var(--brand-2); --navy-3:var(--brand-link);
+
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 1px 2px rgba(15,23,42,.04), 0 6px 18px rgba(15,23,42,.06);
+  --shadow-lg:0 14px 44px rgba(15,23,42,.20);
+  --toast-bg:#0F172A;
+  --safe-b:env(safe-area-inset-bottom, 0px);
+}
+[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#080B14; --panel:#111624; --panel-2:#161C2D;
+  --line:#232B40; --line-soft:#1B2234;
+  --text:#EAEEF8; --muted:#94A0B8; --faint:#667089;
+  --brand:#6366F1; --brand-2:#7C7FF7; --brand-link:#A5B4FC; --brand-soft:rgba(99,102,241,.18);
+  --amber:#FBBF24; --amber-dark:#FBBF24; --amber-bg:rgba(251,191,36,.14);
+  --orange:#FB923C; --orange-bg:rgba(251,146,60,.14);
+  --green:#4ADE80; --green-bg:rgba(74,222,128,.13);
+  --blue:#7CB1FF; --blue-bg:rgba(96,165,250,.14);
+  --red:#FB7185; --red-bg:rgba(251,113,133,.14);
+  --grey:#9AA5BC; --grey-bg:rgba(148,160,184,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.28);
+  --shadow-lg:0 16px 50px rgba(0,0,0,.55);
+  --toast-bg:#1D2540;
+}
+
+/* ---------- base ---------- */
+*{box-sizing:border-box; margin:0; padding:0;}
+html{-webkit-text-size-adjust:100%;}
+html,body{height:100%; overflow-x:hidden;}
+body{
+  font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  font-size:14.5px; line-height:1.5;
+  background:var(--bg); color:var(--text);
+  -webkit-font-smoothing:antialiased; min-height:100vh; width:100%;
+  transition:background .25s ease, color .25s ease;
+}
+h1,h2,h3,h4{font-family:'Plus Jakarta Sans','Inter',sans-serif; letter-spacing:-.02em; line-height:1.2;}
+.mono{font-family:'JetBrains Mono',monospace;}
+button{font-family:inherit; cursor:pointer;}
+input,select,textarea{font-family:inherit; color:var(--text);}
+a{color:inherit;}
+.link{color:var(--brand-link); font-weight:600; text-decoration:none;}
+.link:hover{text-decoration:underline;}
+::placeholder{color:var(--faint);}
+::-webkit-scrollbar{width:8px; height:8px;}
+::-webkit-scrollbar-thumb{background:var(--line); border-radius:8px;}
+:focus-visible{outline:2px solid var(--brand-link); outline-offset:2px;}
+input[type=checkbox],input[type=radio]{accent-color:var(--brand);}
+.mark{
+  display:block; flex-shrink:0; background:var(--logo) center/cover no-repeat, #000;
+  border-radius:12px; width:40px; height:40px;
+}
+
+/* ---------- utility ---------- */
+.hidden{display:none !important;}
+.row{display:flex; align-items:center;}
+.between{justify-content:space-between;}
+.gap-8{gap:8px;} .gap-12{gap:12px;} .gap-16{gap:16px;}
+.wrap{flex-wrap:wrap;}
+
+/* ---------- buttons ---------- */
+.btn{
+  border:1.5px solid transparent; border-radius:var(--radius-sm); padding:11px 18px; min-height:44px;
+  font-weight:600; font-size:14px; line-height:1.2;
+  transition:transform .12s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease, opacity .15s ease;
+  display:inline-flex; align-items:center; gap:8px; justify-content:center;
+}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:var(--brand); color:#fff;}
+.btn-primary:hover{background:var(--brand-2);}
+.btn-amber{background:var(--brand-grad); color:#fff; box-shadow:0 6px 18px rgba(99,102,241,.32);}
+.btn-amber:hover{filter:brightness(1.07); box-shadow:0 8px 22px rgba(99,102,241,.4);}
+.btn-ghost{background:transparent; color:var(--text); border-color:var(--line);}
+.btn-ghost:hover{border-color:var(--brand); color:var(--brand-link); background:var(--brand-soft);}
+.btn-danger{background:var(--red-bg); color:var(--red);}
+.btn-danger:hover{background:var(--red-solid); color:#fff;}
+.btn-sm{padding:7px 13px; min-height:36px; font-size:12.5px; border-radius:10px;}
+.btn-block{width:100%;}
+.btn[disabled]{opacity:.45; cursor:not-allowed; transform:none;}
+
+/* ---------- status pills ---------- */
+.pill{
+  display:inline-flex; align-items:center; gap:6px; padding:4px 11px; border-radius:100px;
+  font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap;
+}
+.pill-dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+.pill-upcoming{background:var(--blue-bg); color:var(--blue);}
+.pill-ready{background:var(--amber-bg); color:var(--amber-dark);}
+.pill-ongoing{background:var(--amber-bg); color:var(--amber-dark); animation:pulse 1.6s infinite;}
+.pill-completed{background:var(--green-bg); color:var(--green);}
+.pill-late{background:var(--orange-bg); color:var(--orange);}
+.pill-missed{background:var(--red-bg); color:var(--red);}
+.pill-cancelled{background:var(--grey-bg); color:var(--grey);}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.55;}}
+
+/* ---------- cards, titles, empty states ---------- */
+.card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);}
+.panel{padding:22px; margin-bottom:20px;}
+.section-title{font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:var(--muted); margin-bottom:14px;}
+.empty-state{text-align:center; padding:44px 16px; color:var(--muted); font-size:14px;}
+.empty-state .icon{
+  display:flex; align-items:center; justify-content:center; width:60px; height:60px; margin:0 auto 12px;
+  border-radius:50%; background:var(--panel-2); border:1px solid var(--line-soft); font-size:26px;
+}
+.badge-count{background:var(--brand); color:#fff; font-size:10px; border-radius:100px; padding:1px 6px; min-width:16px; text-align:center;}
+
+/* ---------- tables (desktop/tablet: scroll + edge shadows; phones: cards, see bottom) ---------- */
+table{width:100%; border-collapse:collapse; font-size:13.5px;}
+th{
+  text-align:left; padding:12px 14px; color:var(--muted); font-weight:700; font-size:11px;
+  text-transform:uppercase; letter-spacing:.06em; background:var(--panel-2); border-bottom:1px solid var(--line);
+  white-space:nowrap;
+}
+td{padding:13px 14px; border-bottom:1px solid var(--line-soft); vertical-align:middle;}
+tbody tr{transition:background .12s;}
+tbody tr:hover{background:var(--panel-2);}
+tr:last-child td{border-bottom:none;}
+.table-scroll{
+  overflow-x:auto; overscroll-behavior-x:contain; touch-action:pan-x pan-y;
+  background:
+    linear-gradient(to right, var(--panel) 30%, transparent) 0 0,
+    linear-gradient(to left, var(--panel) 30%, transparent) 100% 0,
+    radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.16), transparent) 0 0,
+    radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.16), transparent) 100% 0;
+  background-repeat:no-repeat; background-color:var(--panel);
+  background-size:36px 100%, 36px 100%, 12px 100%, 12px 100%;
+  background-attachment:local, local, scroll, scroll;
+}
+
+/* ---------- toast ---------- */
+#toast-wrap{position:fixed; top:16px; right:16px; z-index:9999; display:flex; flex-direction:column; gap:10px; max-width:360px;}
+.toast{
+  background:var(--toast-bg); color:#fff; padding:13px 16px; border-radius:14px; box-shadow:var(--shadow-lg);
+  font-size:13.5px; font-weight:500; animation:slideIn .25s ease; border:1px solid rgba(255,255,255,.08);
+}
+.toast.success{background:var(--green-solid);}
+.toast.warn{background:var(--amber-solid);}
+.toast.error{background:var(--red-solid);}
+@keyframes slideIn{from{transform:translateX(30px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+
+/* ---------- icon / theme buttons ---------- */
+.icon-btn,.theme-btn{
+  width:42px; height:42px; border-radius:13px; border:1px solid var(--line); background:var(--panel); color:var(--text);
+  position:relative; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; padding:0;
+  transition:background .15s, border-color .15s, transform .12s;
+}
+.icon-btn:hover,.theme-btn:hover{background:var(--panel-2); border-color:var(--brand);}
+.icon-btn:active,.theme-btn:active{transform:scale(.94);}
+.icon-btn svg,.theme-btn svg{width:20px; height:20px; display:block;}
+.icon-btn .dot{position:absolute; top:9px; right:10px; width:9px; height:9px; border-radius:50%; background:var(--red-solid); border:2px solid var(--panel);}
+.theme-btn .i-sun{display:none;}
+[data-theme="dark"] .theme-btn .i-sun{display:block;}
+[data-theme="dark"] .theme-btn .i-moon{display:none;}
+
+/* ---------- forms ---------- */
+.field{margin-bottom:16px;}
+.field label{display:block; font-size:12.5px; font-weight:600; color:var(--muted); margin-bottom:7px;}
+.field input,.field select,.field textarea,.select-input{
+  width:100%; padding:12px 14px; border-radius:var(--radius-sm); border:1.5px solid var(--line);
+  background:var(--panel); color:var(--text); font-size:14.5px; outline:none;
+  transition:border-color .15s, box-shadow .15s;
+}
+.field input:focus,.field select:focus,.field textarea:focus,.select-input:focus,.search-input:focus{
+  border-color:var(--brand); box-shadow:0 0 0 4px var(--brand-soft);
+}
+.field input:disabled,.field select:disabled{background:var(--panel-2); color:var(--muted); cursor:not-allowed;}
+.field .err{color:var(--red); font-size:12.5px; margin-top:6px; display:none;}
+.select-input{width:auto; padding:11px 14px; font-size:13.5px; font-weight:500;}
+.search-input{
+  padding:11px 14px 11px 38px; border-radius:var(--radius-sm); border:1.5px solid var(--line); font-size:14px; width:230px; outline:none;
+  color:var(--text); transition:border-color .15s, box-shadow .15s;
+  background:var(--panel) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="%2398A2B8" stroke-width="2" stroke-linecap="round"><circle cx="7" cy="7" r="5.5"/><line x1="11.5" y1="11.5" x2="15" y2="15"/></svg>') no-repeat 13px center;
+}
+.pw-wrap{position:relative;}
+.pw-wrap input{padding-right:46px;}
+.pw-toggle{
+  position:absolute; right:4px; top:50%; transform:translateY(-50%); width:38px; height:38px; border:none;
+  background:transparent; border-radius:10px; display:flex; align-items:center; justify-content:center; padding:0; color:var(--muted);
+}
+.pw-toggle svg{width:19px; height:19px; display:block;}
+.pw-toggle:hover{color:var(--text); background:var(--panel-2);}
+.login-row-2{display:flex; justify-content:space-between; align-items:center; font-size:13px; margin:4px 0 20px;}
+.login-row-2 label{display:flex; align-items:center; gap:7px; color:var(--muted); cursor:pointer;}
+.demo-box{margin-top:18px; padding:13px 15px; background:var(--panel-2); border:1px solid var(--line-soft); border-radius:var(--radius-sm); font-size:12px; color:var(--muted); line-height:1.65;}
+.demo-box b{color:var(--text);}
+
+/* ---------- auth screens (session check, login, sign up) ---------- */
+#session-check{
+  min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+  background:var(--bg); padding:20px; text-align:center;
+}
+#session-check .mark{width:64px; height:64px; border-radius:18px; box-shadow:var(--shadow-lg);}
+#session-check h1{font-size:20px;}
+#session-check p{font-size:12px; letter-spacing:.12em; color:var(--muted); display:flex; align-items:center; gap:9px;}
+#session-check p::after{
+  content:''; width:14px; height:14px; border-radius:50%;
+  border:2px solid var(--line); border-top-color:var(--brand); animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.auth{min-height:100vh; display:flex; background:var(--bg); position:relative;}
+.auth-hero{
+  flex:1.05; position:relative; overflow:hidden; color:#fff; padding:44px 56px;
+  display:flex; flex-direction:column; justify-content:space-between; gap:32px; background:var(--brand-grad);
+}
+.auth-hero::before,.auth-hero::after{content:''; position:absolute; border-radius:50%; pointer-events:none;}
+.auth-hero::before{width:560px; height:560px; right:-200px; top:-180px; background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.26), rgba(255,255,255,0) 66%);}
+.auth-hero::after{width:460px; height:460px; left:-160px; bottom:-170px; background:radial-gradient(circle at 60% 40%, rgba(255,255,255,.16), rgba(255,255,255,0) 66%);}
+.auth-hero>*{position:relative; z-index:1;}
+.auth-brand{display:flex; align-items:center; gap:13px;}
+.auth-brand .mark{width:48px; height:48px; border-radius:14px; box-shadow:0 6px 18px rgba(0,0,0,.28);}
+.auth-brand b{font-family:'Plus Jakarta Sans',sans-serif; font-size:19px; display:block; letter-spacing:-.02em;}
+.auth-brand small{font-size:12px; opacity:.82;}
+.auth-quote{border-top:1px solid rgba(255,255,255,.3); border-bottom:1px solid rgba(255,255,255,.3); padding:28px 0; max-width:520px;}
+.auth-quote blockquote{font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:30px; line-height:1.32; letter-spacing:-.01em;}
+.auth-quote figcaption{margin-top:14px; font-size:12px; letter-spacing:.14em; text-transform:uppercase; opacity:.8;}
+.auth-lead{max-width:430px;}
+.auth-lead h2{font-size:30px; margin-bottom:10px;}
+.auth-lead p{opacity:.85; font-size:15px; line-height:1.6;}
+.auth-foot{font-size:12px; opacity:.72;}
+.auth-panel{flex:1; display:flex; align-items:center; justify-content:center; padding:36px 24px; position:relative;}
+.auth-card{width:100%; max-width:410px;}
+.auth-card h1{font-size:28px;}
+.auth-card .lead{color:var(--muted); margin:7px 0 26px;}
+.auth-theme{position:absolute; top:18px; right:18px; z-index:5;}
+
+/* ---------- app shell ---------- */
+#app{display:none; min-height:100vh;}
+.shell{display:flex; min-height:100vh;}
+.sidebar{
+  width:256px; background:var(--panel); border-right:1px solid var(--line); flex-shrink:0;
+  display:flex; flex-direction:column; padding:22px 14px 18px; position:sticky; top:0; height:100vh; overflow-y:auto;
+}
+.sidebar .brand{display:flex; align-items:center; gap:11px; padding:2px 8px 22px;}
+.sidebar .brand .mark{width:40px; height:40px; border-radius:12px;}
+.sidebar .brand div span{display:block;}
+.sidebar .brand .t1{font-weight:800; font-size:17px; font-family:'Plus Jakarta Sans',sans-serif; letter-spacing:-.02em;}
+.sidebar .brand .t2{font-size:11px; color:var(--muted);}
+.navitem{
+  position:relative; display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:var(--radius-sm);
+  color:var(--muted); font-size:14px; font-weight:600; cursor:pointer; margin-bottom:3px;
+  transition:background .15s, color .15s;
+}
+.navitem .ic{width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;}
+.navitem .ic svg{width:100%; height:100%; display:block;}
+.navitem:hover{background:var(--panel-2); color:var(--text);}
+.navitem.active{background:var(--brand-soft); color:var(--brand-link);}
+.navitem.active::before{content:''; position:absolute; left:-14px; top:9px; bottom:9px; width:4px; border-radius:0 4px 4px 0; background:var(--brand);}
+.sidebar-foot{margin-top:auto; padding-top:16px;}
+.user-chip{
+  display:flex; align-items:center; gap:10px; padding:10px; border-radius:14px; background:var(--panel-2);
+  border:1px solid var(--line-soft);
+}
+.user-chip .av{width:36px; height:36px; border-radius:50%; background:var(--brand-grad); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex-shrink:0;}
+.user-chip .who{min-width:0; flex:1;}
+.user-chip .nm{display:block; font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.user-chip .rl{display:block; font-size:11px; color:var(--muted); text-transform:capitalize;}
+.user-chip .theme-btn{width:36px; height:36px; border-radius:11px;}
+.user-chip .theme-btn svg{width:18px; height:18px;}
+.logout-btn{
+  width:100%; margin-top:10px; background:transparent; color:var(--muted); border:1.5px solid var(--line);
+  padding:10px; border-radius:var(--radius-sm); font-size:13px; font-weight:600; transition:all .15s;
+}
+.logout-btn:hover{color:var(--red); border-color:var(--red); background:var(--red-bg);}
+
+.main{flex:1; min-width:0; display:flex; flex-direction:column;}
+.topbar{
+  position:sticky; top:0; z-index:30; display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:18px max(32px, calc((100% - 1240px)/2 + 32px));
+  background:var(--bg);
+  background:color-mix(in srgb, var(--bg) 84%, transparent);
+  -webkit-backdrop-filter:saturate(1.4) blur(14px); backdrop-filter:saturate(1.4) blur(14px);
+}
+.tb-left{display:flex; align-items:center; gap:12px; min-width:0;}
+.tb-mark{display:none; border:none; background:none; padding:0; border-radius:12px;}
+.tb-mark .mark{width:40px; height:40px; box-shadow:var(--shadow);}
+.tb-title{min-width:0;}
+.topbar h2{font-size:24px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.topbar .sub{font-size:13px; color:var(--muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.tb-right{display:flex; align-items:center; gap:10px; flex-shrink:0;}
+.content{padding:8px 32px 100px; flex:1; width:100%; max-width:1240px; margin:0 auto;}
+
+/* ---------- page hero (greeting) ---------- */
+.hero{display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin:6px 0 22px;}
+.hero h1{font-size:28px; font-weight:800;}
+.hero p{color:var(--muted); margin-top:5px; font-size:14.5px;}
+.hero-date{
+  font-size:12.5px; font-weight:600; color:var(--muted); background:var(--panel); border:1px solid var(--line);
+  padding:8px 14px; border-radius:100px;
+}
+
+/* ---------- dashboard ---------- */
+.grid-cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; margin-bottom:22px;}
+.overview-panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px; margin-bottom:22px; box-shadow:var(--shadow);}
+.overview-title{font-size:12px; font-weight:700; letter-spacing:.09em; color:var(--muted); text-transform:uppercase; margin-bottom:14px;}
+.overview-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:12px;}
+.overview-cell{padding:16px 12px; text-align:center; background:var(--panel-2); border:1px solid var(--line-soft); border-radius:16px;}
+.overview-ic{
+  width:38px; height:38px; margin:0 auto 10px; padding:9px; border-radius:12px;
+  background:var(--panel); box-shadow:inset 0 0 0 1px var(--line);
+  background:color-mix(in srgb, currentColor 11%, var(--panel));
+}
+.overview-ic svg{width:100%; height:100%; display:block;}
+.overview-val{font-size:30px; font-weight:800; font-family:'Plus Jakarta Sans',sans-serif; line-height:1.05; font-variant-numeric:tabular-nums;}
+.overview-label{font-size:12px; color:var(--muted); font-weight:600; margin-top:6px;}
+
+.attn-row{display:flex; align-items:center; gap:16px; padding:18px 20px; border-radius:16px; margin-bottom:20px;}
+.attn-row.attn-alert{background:var(--red-bg); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--red) 25%, transparent);}
+.attn-row.attn-ok{background:var(--green-bg); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--green) 22%, transparent);}
+.attn-ic{width:34px; height:34px; flex-shrink:0;}
+.attn-ic svg{width:100%; height:100%; display:block;}
+.attn-alert .attn-ic,.attn-alert .attn-val{color:var(--red);}
+.attn-ok .attn-ic,.attn-ok .attn-val{color:var(--green);}
+.attn-val{font-size:38px; font-weight:800; font-family:'Plus Jakarta Sans',sans-serif; line-height:1;}
+.attn-label{font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-top:3px;}
+.attn-text{font-size:13px; color:var(--muted); flex:1; text-align:right; line-height:1.45;}
+.stat-card{padding:20px; position:relative; overflow:hidden;}
+.stat-card .label{font-size:12.5px; color:var(--muted); font-weight:600; margin-bottom:8px;}
+.stat-card .val{font-size:32px; font-weight:800; font-family:'Plus Jakarta Sans',sans-serif; font-variant-numeric:tabular-nums;}
+.stat-card .bar{position:absolute; left:0; top:0; bottom:0; width:4px;}
+.tag-icon{font-size:20px;}
+.two-col{display:grid; grid-template-columns:1.5fr 1fr; gap:20px; align-items:start;}
+
+.sched-item{display:flex; align-items:center; justify-content:space-between; padding:14px 4px; border-bottom:1px solid var(--line-soft); gap:12px;}
+.sched-item:last-child{border-bottom:none;}
+.sched-item .sec{font-weight:700; font-size:14.5px;}
+.sched-item .meta{font-size:12.5px; color:var(--muted); margin-top:2px;}
+.avatar-sm{width:36px; height:36px; border-radius:12px; background:var(--brand-soft); color:var(--brand-link); font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+
+/* OIC / student home cards */
+.sec-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:16px; margin-bottom:20px;}
+.sec-card{padding:20px; cursor:pointer; transition:transform .15s, border-color .15s, box-shadow .15s;}
+.sec-card:hover{transform:translateY(-2px); border-color:var(--brand); box-shadow:var(--shadow-lg);}
+.sec-name{font-family:'Plus Jakarta Sans',sans-serif; font-size:20px; font-weight:800; letter-spacing:-.02em;}
+.sec-sub{font-size:12.5px; color:var(--muted); margin-top:3px;}
+.sec-meta{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0 14px;}
+.sec-meta div:nth-child(2){grid-column:1/-1; order:3;}
+.sec-meta div{background:var(--panel-2); border:1px solid var(--line-soft); border-radius:12px; padding:10px 12px;}
+.sec-meta span{display:block; font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:3px;}
+.sec-meta b{font-size:13px;}
+.sec-link{font-size:13px; font-weight:700; color:var(--brand-link);}
+.banner{display:flex; align-items:center; gap:10px; padding:13px 15px; border-radius:14px; font-weight:600; font-size:13.5px; margin-top:14px;}
+.banner svg{width:20px; height:20px; flex-shrink:0;}
+.banner-ongoing{background:var(--amber-bg); color:var(--amber-dark);}
+.banner-done{background:var(--green-bg); color:var(--green);}
+
+/* ---------- modal (bottom sheet on phones) ---------- */
+.modal-bg{
+  position:fixed; inset:0; background:rgba(8,11,20,.58); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+  z-index:200; display:flex; align-items:center; justify-content:center; padding:16px; animation:fade .15s ease;
+}
+.modal{
+  background:var(--panel); border:1px solid var(--line); border-radius:24px; width:100%; max-width:470px; max-height:90vh;
+  overflow-y:auto; padding:26px; box-shadow:var(--shadow-lg); animation:pop .2s ease;
+}
+.modal h3{margin-bottom:5px; font-size:20px;}
+.modal .msub{font-size:13px; color:var(--muted); margin-bottom:20px; line-height:1.55;}
+.modal-actions{display:flex; gap:10px; margin-top:22px;}
+.modal-actions .btn{flex:1;}
+@keyframes fade{from{opacity:0;}to{opacity:1;}}
+@keyframes pop{from{transform:translateY(10px) scale(.98); opacity:0;}to{transform:none; opacity:1;}}
+@keyframes sheet{from{transform:translateY(100%);}to{transform:none;}}
+
+/* ---------- GI timer ---------- */
+.gi-hero{text-align:center; padding:34px 20px;}
+.gi-ring-wrap{position:relative; width:240px; height:240px; margin:0 auto 22px;}
+.gi-ring-wrap svg{transform:rotate(-90deg); width:100%; height:100%;}
+.gi-ring-wrap .ring-bg{fill:none; stroke:var(--line); stroke-width:12;}
+.gi-ring-wrap .ring-fg{fill:none; stroke:var(--brand); stroke-width:12; stroke-linecap:round; transition:stroke-dashoffset .3s linear;}
+.gi-ring-center{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+.gi-ring-center .time{font-family:'JetBrains Mono',monospace; font-size:40px; font-weight:700; font-variant-numeric:tabular-nums;}
+.gi-ring-center .lbl{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.1em; margin-top:4px;}
+.big-start-btn{
+  width:100%; max-width:340px; margin:0 auto; padding:22px; font-size:16px; border-radius:20px;
+  background:var(--brand-grad); color:#fff; font-weight:700; box-shadow:0 14px 32px rgba(99,102,241,.4);
+  display:flex; flex-direction:column; align-items:center; gap:4px; border:none; transition:transform .12s, filter .15s;
+}
+.big-start-btn small{font-weight:500; font-size:12px; opacity:.85;}
+.big-start-btn:hover{filter:brightness(1.07);}
+.big-start-btn:active{transform:scale(.98);}
+.big-start-btn[disabled]{background:var(--panel-2); color:var(--muted); box-shadow:none; border:1.5px dashed var(--line); cursor:not-allowed; filter:none;}
+
+/* ---------- More menu ---------- */
+.more-item{display:flex; align-items:center; gap:14px; padding:15px 14px; cursor:pointer; border-radius:14px; transition:background .12s;}
+.more-item:hover,.more-item:active{background:var(--panel-2);}
+.more-item-ic{width:42px; height:42px; padding:10px; border-radius:13px; flex-shrink:0; background:var(--brand-soft); color:var(--brand-link);}
+.more-item-ic svg{width:100%; height:100%; display:block;}
+.more-item-label{font-weight:700; font-size:15px; color:var(--text);}
+.more-item-sub{font-size:12.5px; color:var(--muted); margin-top:1px;}
+.more-item-chevron{margin-left:auto; color:var(--faint); font-size:22px; flex-shrink:0;}
+
+/* ---------- mobile dock navigation ---------- */
+.bottom-nav{
+  display:none; position:fixed; left:12px; right:12px; bottom:calc(10px + var(--safe-b)); z-index:100;
+  background:var(--panel); background:color-mix(in srgb, var(--panel) 90%, transparent);
+  -webkit-backdrop-filter:saturate(1.5) blur(18px); backdrop-filter:saturate(1.5) blur(18px);
+  border:1px solid var(--line); border-radius:28px; padding:9px 6px; box-shadow:var(--shadow-lg); overflow:visible;
+}
+.bottom-nav .bn-row{display:flex; align-items:flex-start; position:relative;}
+.bn-side{display:flex; flex:1; justify-content:space-around;}
+.bn-item{display:flex; flex-direction:column; align-items:center; gap:4px; padding:4px; flex:1; cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent;}
+.bn-label{font-size:10.5px; font-weight:600; color:var(--muted); transition:color .15s;}
+.bn-item.active .bn-label{color:var(--brand-link); font-weight:700;}
+.bn-fab-spacer{width:72px; flex-shrink:0;}
+.bn-chip{
+  --chip-bg:var(--brand-soft); --chip-ink:var(--brand-link);
+  width:38px; height:38px; border-radius:13px; display:flex; align-items:center; justify-content:center;
+  background:var(--chip-bg); color:var(--chip-ink); transition:transform .15s, background .15s, color .15s, box-shadow .15s;
+}
+.bn-chip .ic{width:20px; height:20px; display:inline-flex;}
+.bn-chip .ic svg{width:100%; height:100%; display:block;}
+.bn-c-blue  {--chip-bg:var(--blue-bg);  --chip-ink:var(--blue);}
+.bn-c-purple{--chip-bg:var(--brand-soft); --chip-ink:var(--brand-link);}
+.bn-c-green {--chip-bg:var(--green-bg); --chip-ink:var(--green);}
+.bn-c-pink  {--chip-bg:rgba(236,72,153,.13); --chip-ink:#DB2777;}
+[data-theme="dark"] .bn-c-pink{--chip-ink:#F472B6;}
+.bn-item.active .bn-chip{background:var(--brand); color:#fff; box-shadow:0 6px 16px rgba(99,102,241,.45); transform:translateY(-2px);}
+.bn-item:active .bn-chip{transform:scale(.88);}
+.bn-fab-wrap{
+  position:absolute; left:50%; top:-28px; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent;
+}
+.bn-fab{
+  width:58px; height:58px; border-radius:50%; color:#fff; background:var(--brand-grad);
+  display:flex; align-items:center; justify-content:center; border:5px solid var(--panel);
+  box-shadow:0 10px 24px rgba(99,102,241,.5); transition:transform .15s, box-shadow .15s;
+}
+.bn-fab svg{width:26px; height:26px; display:block;}
+.bn-fab.active{box-shadow:0 0 0 3px var(--brand-soft), 0 10px 24px rgba(99,102,241,.55);}
+.bn-fab-wrap:active .bn-fab{transform:scale(.9);}
+.bn-fab-label{font-size:10.5px; font-weight:700; color:var(--muted);}
+.bn-fab-label.active{color:var(--brand-link);}
+
+
+/* toolbar (search + sort) wraps instead of overflowing on phones */
+.toolbar{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;}
+.toolbar .search-input{flex:1 1 220px; min-width:0; width:auto;}
+.toolbar .select-input{flex:1 1 150px; min-width:0;}
+
+/* checkbox lists inside forms (bulk schedule creation) */
+.field input[type=checkbox],.field input[type=radio]{width:auto; padding:0; border:none; box-shadow:none; background:none;}
+.check-list{max-height:210px; overflow-y:auto; border:1.5px solid var(--line); border-radius:var(--radius-sm); padding:6px; background:var(--panel);}
+.check-row,.field label.check-row{display:flex; align-items:center; gap:12px; padding:10px; margin:0; border-radius:10px; font-size:14px; font-weight:600; color:var(--text); cursor:pointer;}
+.check-row:hover{background:var(--panel-2);}
+.check-row input[type=checkbox]{width:20px; height:20px; flex-shrink:0;}
+.check-row small{margin-left:auto; color:var(--muted); font-weight:500; font-size:12px;}
+
+/* ---------- misc components ---------- */
+.filters-row{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;}
+.filters-row select,.filters-row input{padding:10px 13px; border-radius:var(--radius-sm); border:1.5px solid var(--line); font-size:13.5px; background:var(--panel); color:var(--text); min-height:42px;}
+.notif-dropdown{
+  position:fixed; top:74px; right:max(20px, calc((100vw - 1240px)/2 + 32px)); width:370px; max-height:420px; overflow-y:auto;
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow-lg); z-index:300;
+}
+.notif-item{padding:14px 16px; border-bottom:1px solid var(--line-soft); font-size:13px;}
+.notif-item:last-child{border-bottom:none;}
+.notif-item .t{font-weight:700; margin-bottom:2px;}
+.notif-item .m{color:var(--muted);}
+.notif-item .ts{color:var(--faint); font-size:11px; margin-top:5px;}
+.calendar-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px;}
+.cal-cell{aspect-ratio:1; border-radius:12px; border:1px solid var(--line); background:var(--panel); padding:6px; font-size:12px; cursor:pointer; position:relative; transition:border-color .15s, background .15s;}
+.cal-cell:hover{border-color:var(--brand); background:var(--brand-soft);}
+.cal-cell.today{border-color:var(--brand); border-width:2px; background:var(--brand-soft);}
+.cal-cell.empty{border:none; background:transparent; cursor:default;}
+.cal-cell .dots{position:absolute; bottom:5px; left:6px; display:flex; gap:3px;}
+.cal-cell .dots span{width:5px; height:5px; border-radius:50%;}
+.audit-row{font-size:12.5px;}
+.progress-bar-track{height:9px; background:var(--grey-bg); border-radius:6px; overflow:hidden;}
+.progress-bar-fill{height:100%; background:var(--green); border-radius:6px;}
+
+/* ---------- responsive: tablet ---------- */
+@media(max-width:1100px){
+  .overview-grid{grid-template-columns:repeat(3,1fr);}
+}
+@media(max-width:980px){
+  .two-col{grid-template-columns:1fr;}
+  .auth-hero{padding:40px 38px;}
+}
+
+/* ---------- responsive: phones + small tablets ---------- */
+@media(max-width:880px){
+  body{font-size:15px;}
+  .sidebar{display:none;}
+  .topbar{padding:12px 16px;}
+  .topbar h2{font-size:20px;}
+  .tb-mark{display:block;}
+  .content{padding:6px 16px calc(124px + var(--safe-b));}
+  .bottom-nav{display:block;}
+  .hero h1{font-size:23px;}
+  .hero{margin-bottom:18px;}
+  .hero-date{display:none;}
+  .overview-grid{grid-template-columns:repeat(2,1fr); gap:10px;}
+  .overview-cell:last-child:nth-child(odd){grid-column:span 2;}
+  .auth-brand{padding-right:58px;}
+  /* compact stat tiles: icon beside the number instead of stacked above it */
+  .overview-cell{display:grid; grid-template-columns:40px 1fr; grid-template-areas:"ic val" "ic label"; column-gap:12px; align-items:center; text-align:left; padding:12px;}
+  .overview-ic{grid-area:ic; margin:0; width:40px; height:40px;}
+  .overview-val{grid-area:val; font-size:25px;}
+  .overview-label{grid-area:label; margin-top:2px; font-size:11.5px;}
+  .attn-text{display:none;}
+  .attn-row{padding:16px;}
+  .panel{padding:18px;}
+  .notif-dropdown{left:12px; right:12px; width:auto; top:68px;}
+  .field input,.field select,.field textarea,.search-input,.select-input{font-size:16px;}
+  .btn-sm{min-height:40px;}
+  #toast-wrap{left:12px; right:12px; top:12px; max-width:none; align-items:stretch;}
+
+  /* auth: gradient header + card that overlaps it */
+  .auth{flex-direction:column;}
+  .auth-hero{flex:none; padding:24px 22px 70px; border-radius:0 0 30px 30px; gap:20px;}
+  .auth-quote{padding:16px 0;}
+  .auth-quote blockquote{font-size:19px;}
+  .auth-quote figcaption{margin-top:8px;}
+  .auth-lead h2{font-size:22px; margin-bottom:6px;}
+  .auth-lead p{font-size:13.5px;}
+  .auth-foot{display:none;}
+  .auth-panel{flex:none; align-items:flex-start; padding:0 16px 36px; margin-top:-46px;}
+  .auth-card{background:var(--panel); border:1px solid var(--line); border-radius:24px; padding:26px 20px; box-shadow:var(--shadow-lg);}
+  .auth-card h1{font-size:24px;}
+  .auth-theme{background:rgba(255,255,255,.18); color:#fff; border-color:rgba(255,255,255,.32);}
+  .auth-theme:hover{background:rgba(255,255,255,.28); border-color:rgba(255,255,255,.5);}
+}
+@media(min-width:881px){
+  .auth-theme{background:var(--panel);}
+}
+
+/* ---------- phones: bottom-sheet modals + tables become cards ---------- */
+@media(max-width:700px){
+  .modal-bg{align-items:flex-end; padding:0;}
+  .modal{max-width:none; border-radius:26px 26px 0 0; max-height:90vh; padding:26px 18px calc(22px + var(--safe-b)); animation:sheet .26s cubic-bezier(.2,.8,.2,1);}
+  .modal::before{content:''; display:block; width:42px; height:4px; border-radius:4px; background:var(--line); margin:-12px auto 18px;}
+
+  .table-scroll{background:none; overflow:visible; border:none; box-shadow:none; border-radius:0;}
+  .table-scroll table,.table-scroll tbody,.table-scroll tr,.table-scroll td{display:block; width:100%;}
+  .table-scroll thead{display:none;}
+  .table-scroll tr{
+    background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:4px 16px 8px;
+    margin-bottom:12px; box-shadow:var(--shadow);
+  }
+  .table-scroll tbody tr:hover{background:var(--panel);}
+  .table-scroll td{
+    display:flex; align-items:center; justify-content:space-between; gap:16px; text-align:right;
+    padding:10px 0; border-bottom:1px dashed var(--line-soft); font-size:14px;
+  }
+  .table-scroll td::before{
+    content:attr(data-label); flex-shrink:0; text-align:left; font-size:10.5px; font-weight:700;
+    letter-spacing:.07em; text-transform:uppercase; color:var(--muted);
+  }
+  .table-scroll td:first-child{
+    display:block; text-align:left; font-size:16px; padding:12px 0; border-bottom:1px solid var(--line);
+  }
+  .table-scroll td:first-child::before{display:none;}
+  .table-scroll td:last-child{border-bottom:none;}
+  .table-scroll td[colspan]{display:block; text-align:center; border:none;}
+  .table-scroll td[colspan]::before{display:none;}
+  .table-scroll tr:has(td[colspan]){padding:0; border-style:dashed; box-shadow:none;}
+  .table-scroll td[data-label="Actions"],.table-scroll td[data-label="Action"]{display:block; text-align:left; padding:12px 0 4px;}
+  .table-scroll td[data-label="Actions"]::before,.table-scroll td[data-label="Action"]::before{display:none;}
+  .table-scroll td[data-label="Actions"] .row,.table-scroll td[data-label="Action"] .row{display:grid; grid-template-columns:repeat(auto-fit,minmax(92px,1fr)); gap:8px;}
+  .table-scroll td[data-label="Actions"] .btn,.table-scroll td[data-label="Action"] .btn{width:100%;}
+  .filters-row select,.filters-row input{flex:1 1 calc(50% - 10px); min-width:0; font-size:16px;}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;}
+}
+
+</style>
+</head>
+<body>
+
+<div id="toast-wrap" aria-live="polite"></div>
+
+<!-- ================= SESSION CHECK (shown briefly on load/refresh) ================= -->
+<div id="session-check">
+  <span class="mark" role="img" aria-label="Infotech Organization logo"></span>
+  <h1>Ground Improvement</h1>
+  <p>CHECKING YOUR SESSION</p>
+</div>
+
+<!-- ================= LOGIN ================= -->
+<div id="login-screen" class="auth" style="display:none;">
+  <button class="theme-btn auth-theme" onclick="toggleTheme()" aria-label="Toggle dark mode"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <section class="auth-hero">
+    <div class="auth-brand"><span class="mark" role="img" aria-label="Infotech Organization logo"></span><div><b>GIMS</b><small>Ground Improvement Management System</small></div></div>
+    <figure class="auth-quote">
+      <blockquote>“Every 30 minutes of discipline builds a stronger community.”</blockquote>
+      <figcaption>Ground Improvement</figcaption>
+    </figure>
+    <div class="auth-foot">Infotech Organization · College of Computer Studies</div>
+  </section>
+  <section class="auth-panel">
+    <div class="auth-card">
+      <h1>Welcome back</h1>
+      <p class="lead">Sign in to track Ground Improvement for your section.</p>
+      <div class="field">
+        <label for="login-email">Email</label>
+        <input type="email" id="login-email" placeholder="e.g. juan@example.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="login-password">Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
+          <button type="button" class="pw-toggle" id="pw-toggle-btn" onclick="togglePasswordVisibility()" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+        <div class="err" id="login-err">Invalid email or password.</div>
+      </div>
+      <div class="login-row-2">
+        <label><input type="checkbox" id="remember-me"> Remember me</label>
+        <a href="#" class="link" onclick="forgotPassword();return false;">Forgot password?</a>
+      </div>
+      <button class="btn btn-amber btn-block" id="login-btn" onclick="handleLogin()">Sign In</button>
+      <div class="demo-box">
+        <b>Signing in</b><br>
+        Accounts are managed in Firebase Authentication. Use the email and
+        password of your account (ask your Admin if you don't have one yet).
+      </div>
+      <div style="text-align:center;margin-top:18px;font-size:14px;color:var(--muted);">
+        Don't have an account?
+        <a href="#" class="link" onclick="showSignupScreen();return false;">Sign Up</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= STUDENT SIGN UP ================= -->
+<div id="signup-screen" class="auth" style="display:none;">
+  <button class="theme-btn auth-theme" onclick="toggleTheme()" aria-label="Toggle dark mode"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <section class="auth-hero">
+    <div class="auth-brand"><span class="mark" role="img" aria-label="Infotech Organization logo"></span><div><b>GIMS</b><small>Ground Improvement Management System</small></div></div>
+    <div class="auth-lead">
+      <h2>Create your student account</h2>
+      <p>See your section's Ground Improvement schedule, who your Officer in Charge is, and your full session history in one place.</p>
+    </div>
+    <div class="auth-foot">Infotech Organization · College of Computer Studies</div>
+  </section>
+  <section class="auth-panel">
+    <div class="auth-card">
+      <h1>Student sign up</h1>
+      <p class="lead">It only takes a minute.</p>
+      <div class="field">
+        <label for="su-name">Full Name</label>
+        <input type="text" id="su-name" placeholder="e.g. Juan Dela Cruz">
+      </div>
+      <div class="field">
+        <label for="su-studentno">Student ID / Student Number</label>
+        <input type="text" id="su-studentno" placeholder="e.g. 2023-00123">
+      </div>
+      <div class="field">
+        <label for="su-email">Email</label>
+        <input type="email" id="su-email" placeholder="e.g. juan@example.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="su-section">Section</label>
+        <select id="su-section"><option value="">Loading sections…</option></select>
+      </div>
+      <div class="field">
+        <label for="su-password">Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="su-password" placeholder="At least 6 characters" autocomplete="new-password">
+          <button type="button" class="pw-toggle" onclick="toggleFieldVisibility('su-password', this)" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="su-confirm">Confirm Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="su-confirm" placeholder="Re-enter your password" autocomplete="new-password">
+          <button type="button" class="pw-toggle" onclick="toggleFieldVisibility('su-confirm', this)" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+        <div class="err" id="signup-err"></div>
+      </div>
+      <button class="btn btn-amber btn-block" id="signup-btn" onclick="handleSignup()">Create Account</button>
+      <div style="text-align:center;margin-top:18px;font-size:14px;color:var(--muted);">
+        Already have an account?
+        <a href="#" class="link" onclick="showLoginScreen();return false;">Sign In</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app">
+  <div class="shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main">
+      <header class="topbar">
+        <div class="tb-left">
+          <button class="tb-mark" onclick="openMobileSettings()" aria-label="Open settings or profile"><span class="mark" role="img" aria-label="Infotech Organization logo"></span></button>
+          <div class="tb-title">
+            <h2 id="topbar-title">Dashboard</h2>
+            <div class="sub" id="topbar-sub">Welcome back</div>
+          </div>
+        </div>
+        <div class="tb-right">
+          <button class="theme-btn" onclick="toggleTheme()" aria-label="Toggle dark mode"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <button class="icon-btn" onclick="toggleNotif()" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="dot" id="notif-dot"></span></button>
+        </div>
+      </header>
+      <main class="content" id="view-root"></main>
+    </div>
+  </div>
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Main navigation"></nav>
+</div>
+
+<div id="notif-panel" class="notif-dropdown hidden"></div>
+<div id="modal-root"></div>
+
+<!-- ============================================================
+     FIREBASE INIT (Phase 4 Auth + Phase 5 Firestore)
+     Live connection to your GIMS Firebase project. Users, sections and
+     schedules now read/write real Firestore data. Sessions, notifications
+     and the audit log still live in memory for one more phase.
+     ============================================================ -->
+<script type="module">
+  import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+  import {
+    getAuth, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword, deleteUser,
+    onAuthStateChanged, setPersistence, browserLocalPersistence
+  } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
+  import {
+    getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, writeBatch,
+    onSnapshot, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCLIe9id2tHK-sPKvIJuabk_aye_iECAvg",
+    authDomain: "gims-f825b.firebaseapp.com",
+    projectId: "gims-f825b",
+    storageBucket: "gims-f825b.firebasestorage.app",
+    messagingSenderId: "889574851450",
+    appId: "1:889574851450:web:ba0b6f4780ac396ea94cc3"
+  };
+
+  const fbApp = initializeApp(firebaseConfig);
+  // Exposed on window so the classic <script> below (all existing app
+  // logic) can call these without needing its own module setup.
+  window.auth = getAuth(fbApp);
+  window.db = getFirestore(fbApp);
+  window.signInWithEmailAndPassword = signInWithEmailAndPassword;
+  window.createUserWithEmailAndPassword = createUserWithEmailAndPassword;
+  window.signOut = signOut;
+  window.fsCollection = collection;
+  window.fsDoc = doc;
+  window.fsGetDoc = getDoc;
+  window.fsGetDocs = getDocs;
+  window.fsSetDoc = setDoc;
+  window.fsAddDoc = addDoc;
+  window.fsWriteBatch = () => writeBatch(window.db);
+  window.fsUpdateDoc = updateDoc;
+  window.fsDeleteDoc = deleteDoc;
+  window.fsOnSnapshot = onSnapshot;
+  window.fsServerTimestamp = serverTimestamp;
+  window.deleteUser = deleteUser;
+
+  // Creating a new Firebase Auth user while an Admin is already signed in
+  // would otherwise sign the browser into that NEW account, kicking the
+  // Admin out of their own session. Fix: do account creation on a throwaway
+  // second Firebase App instance, then immediately tear it down — the
+  // Admin's real session in `window.auth` is never touched.
+  window.createUserAccountSeparately = async function(email, password){
+    const secondaryApp = initializeApp(firebaseConfig, 'secondary-' + Date.now());
+    const secondaryAuth = getAuth(secondaryApp);
+    try{
+      const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+      const newUid = cred.user.uid;
+      await signOut(secondaryAuth);
+      return newUid;
+    } finally {
+      await deleteApp(secondaryApp);
+    }
+  };
+
+  // Keep the user signed in across page refreshes/browser restarts. The
+  // FIRST time this fires, it reflects whatever session already existed
+  // when the page loaded (or none) — that's the refresh case we need to
+  // fix. Every later firing is caused by handleLogin()/handleSignup()/
+  // logout() themselves, which already do their own profile-fetch +
+  // navigate with proper button/error UI, so we deliberately ignore those
+  // to avoid starting a second, duplicate set of Firestore listeners.
+  let initialAuthCheckDone = false;
+  setPersistence(window.auth, browserLocalPersistence)
+    .catch(err => console.error('[AUTH] setPersistence failed', err))
+    .finally(() => {
+      onAuthStateChanged(window.auth, (fbUser) => {
+        if(initialAuthCheckDone) return;
+        initialAuthCheckDone = true;
+        window.restoreSessionFromAuth(fbUser);
+      });
+    });
+</script>
+
+<script>
+/* =========================================================================
+   GIMS — GROUND IMPROVEMENT MANAGEMENT SYSTEM
+   Login/logout now run through real Firebase Authentication (see the
+   module script above and handleLogin()/logout() below).
+   Everything else (users list, sections, schedules, sessions, etc.) still
+   lives in memory (see DATA section) and resets on refresh — this gets
+   replaced with real Firestore reads/writes in the next phase.
+   Timer correctness note: every session stores a real millisecond
+   timestamp (actualStart). Remaining time is always recomputed as
+   (actualStart + duration) - Date.now(), never a simple decrementing
+   counter — so re-opening the tab after minutes away still shows the
+   correct remaining time or immediately flips to COMPLETED.
+   ========================================================================= */
+
+/* ---------------------------- DATA ---------------------------- */
+const TZ = 'Asia/Manila';
+const DAY_NAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+let uid = 1000;
+const nextId = (p)=> p + (uid++);
+
+let settings = {
+  reminderMinutes: 15,
+  gracePeriodMinutes: 30,
+  defaultDurationMinutes: 30
+};
+
+/* These three arrays are now local *caches* kept in sync with Firestore
+   in real time (see startFirestoreListeners() below) — they start empty
+   and populate automatically the moment Firestore has data. Every render
+   function below reads these exactly as it did with the old seed data,
+   so no other code had to change. */
+let users = [];
+let schedules = [];
+let sections = [];
+
+// GI_SESSIONS: {id, scheduleId, sectionId, oicId, date('YYYY-MM-DD'), scheduledStart(ms|null), actualStart(ms), actualEnd(ms|null), duration(min), status, startedBy}
+// Still in-memory for one more phase.
+let sessions = [];
+let remindersSent = new Set(); // `${sectionId}_${date}` keys, reset naturally each new day since date changes
+
+let notifications = []; // {id, userId('admin'|'broadcast'|uid), title, message, type, timestamp, read}
+let auditLog = []; // {id, actor, action, detail, timestamp}
+
+function pushNotif(userId, title, message, type){
+  notifications.unshift({id:nextId('n_'), userId, title, message, type, timestamp:Date.now(), read:false});
+}
+function pushAudit(actor, action, detail){
+  auditLog.unshift({id:nextId('a_'), actor, action, detail, timestamp:Date.now()});
+}
+
+/* ---------------------------- STATE ---------------------------- */
+let currentUser = null;
+let currentView = null;
+let activeFilters = {history:{section:'',status:'',oic:'',date:''}};
+let scheduleSearchQuery = '';
+let scheduleSortBy = 'year';
+let sectionSearchQuery = '';
+let sectionSortBy = 'year';
+
+/* ---------------------------- HELPERS ---------------------------- */
+function $(sel){ return document.querySelector(sel); }
+function el(html){ const t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstChild; }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function fmtTime12(hhmm){
+  if(!hhmm) return '—';
+  let [h,m]=hhmm.split(':').map(Number);
+  const ap = h>=12?'PM':'AM';
+  h = h%12; if(h===0)h=12;
+  return `${h}:${String(m).padStart(2,'0')} ${ap}`;
+}
+function fmtTimeFromDate(d){
+  return new Date(d).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:TZ});
+}
+function fmtDateFromDate(d){
+  return new Date(d).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:TZ});
+}
+function scheduleTimeLabel(s){
+  if(s.start && s.end) return `${fmtTime12(s.start)} – ${fmtTime12(s.end)}`;
+  if(s.start) return `${fmtTime12(s.start)} start`;
+  return s.note || 'Time TBD';
+}
+function sectionName(id){ const s=sections.find(x=>x.id===id); return s?s.name:'—'; }
+function oicName(id){ const u=users.find(x=>x.id===id); return u?u.name:'Unassigned'; }
+// Sections are public-readable, so any role can see this — unlike oicName(id) above,
+// which needs the full 'users' array and only ever loads for admins under our rules.
+function sectionOicName(sec){ return (sec && sec.oicName) ? sec.oicName : 'Unassigned'; }
+function scheduleFor(sectionId){ return schedules.find(s=>s.sectionId===sectionId); }
+function initials(name){ return name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
+function toast(msg, type){
+  const t = el(`<div class="toast ${type||''}">${msg}</div>`);
+  $('#toast-wrap').appendChild(t);
+  setTimeout(()=>t.remove(), 3800);
+}
+function timeAgo(ts){
+  const s = Math.floor((Date.now()-ts)/1000);
+  if(s<60) return 'just now';
+  if(s<3600) return Math.floor(s/60)+'m ago';
+  if(s<86400) return Math.floor(s/3600)+'h ago';
+  return Math.floor(s/86400)+'d ago';
+}
+
+/* Compute "today's scheduled start timestamp" for a schedule, if today matches its day */
+function scheduledStartToday(schedule){
+  if(schedule.day !== DAY_NAMES[new Date().getDay()]) return null;
+  if(!schedule.start) return null;
+  const [h,m] = schedule.start.split(':').map(Number);
+  const d = new Date(); d.setHours(h,m,0,0);
+  return d.getTime();
+}
+
+/* Determine live status for a section today, factoring in any session record */
+function liveStatus(section){
+  const sched = scheduleFor(section.id);
+  if(!sched || !sched.active) return {status:'inactive', session:null, sched};
+  const today = todayStr();
+  const session = sessions.find(s=>s.sectionId===section.id && s.date===today);
+  if(session){
+    if(session.status==='ongoing'){
+      const remaining = session.actualStart + session.duration*60000 - Date.now();
+      if(remaining<=0){ finalizeSession(session); return liveStatus(section); }
+      return {status:'ongoing', session, sched, remaining};
+    }
+    if(session.status==='completed' || session.status==='late-completed') return {status:'completed', session, sched};
+    if(session.status==='cancelled') return {status:'cancelled', session, sched};
+    if(session.status==='missed') return {status:'missed', session, sched};
+  }
+  if(sched.day !== DAY_NAMES[new Date().getDay()]) return {status:'upcoming', session:null, sched};
+  if(!sched.start) return {status:'upcoming', session:null, sched, note:'Time to be set by Admin'};
+  const startMs = scheduledStartToday(sched);
+  const now = Date.now();
+  const graceEnd = startMs + settings.gracePeriodMinutes*60000;
+  const reminderStart = startMs - settings.reminderMinutes*60000;
+  if(now < reminderStart) return {status:'upcoming', session:null, sched, startMs};
+  if(now < startMs) return {status:'ready', session:null, sched, startMs};
+  if(now <= graceEnd) return {status:'late', session:null, sched, startMs, delayMin:Math.floor((now-startMs)/60000)};
+  return {status:'missed-pending', session:null, sched, startMs};
+}
+
+async function finalizeSession(session){
+  if(session.status!=='ongoing') return;
+  // Only the OIC who owns this session, or an admin, should perform this
+  // write — matches the Firestore rule, and stops every other logged-in
+  // client (a student watching their section, another OIC) from attempting
+  // the same update every second.
+  const canWrite = currentUser.role==='admin' || (currentUser.role==='oic' && session.oicId===currentUser.id);
+  if(!canWrite) return;
+  const actualEnd = session.actualStart + session.duration*60000;
+  const wasLate = session.scheduledStart && (session.actualStart - session.scheduledStart) > 60000;
+  const status = wasLate ? 'late-completed' : 'completed';
+  try{
+    await fsUpdateDoc(fsDoc(db,'sessions',session.id), {actualEnd, status});
+  }catch(err){
+    console.error('[DATABASE] finalizeSession', err.code, err.message);
+    return;
+  }
+  pushAudit(session.oicName || oicName(session.oicId), 'GI Completed', `${sectionName(session.sectionId)} — auto-completed after ${session.duration} min.`);
+  pushNotif('admin', 'Ground Improvement Completed', `${sectionName(session.sectionId)}'s ${session.duration}-minute GI session has been completed.`, 'success');
+  pushNotif(session.oicId, 'GI Completed', `Your GI session for ${sectionName(session.sectionId)} is complete. Great work!`, 'success');
+  fireCompletionAlert(session);
+}
+
+function fireCompletionAlert(session){
+  playAlarm();
+  if(navigator.vibrate) navigator.vibrate([300,120,300,120,300]);
+  if(window.Notification && Notification.permission==='granted'){
+    try{ new Notification('🔔 Ground Improvement Completed', {body:`Your 30-minute Ground Improvement session for ${sectionName(session.sectionId)} has been completed.`}); }catch(e){}
+  }
+  toast(`✅ GI completed for ${sectionName(session.sectionId)}`, 'success');
+}
+
+function playAlarm(){
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    const t0 = ctx.currentTime;
+    for(let i=0;i<3;i++){
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = 'sine'; osc.frequency.value = 900;
+      gain.gain.setValueAtTime(0.001, t0+i*0.45);
+      gain.gain.exponentialRampToValueAtTime(0.35, t0+i*0.45+0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0+i*0.45+0.4);
+      osc.start(t0+i*0.45); osc.stop(t0+i*0.45+0.42);
+    }
+  }catch(e){/* audio unavailable */}
+}
+
+/* Sweep every second: reconciles all ongoing sessions from real timestamps,
+   and auto-marks missed sessions once grace period elapses. */
+async function sweep(){
+  if(!currentUser) return;
+  for(const s of sessions.filter(s=>s.status==='ongoing')){
+    if(Date.now() >= s.actualStart + s.duration*60000) await finalizeSession(s);
+  }
+  const myIds = currentUser.role==='oic' ? myOicSectionIds() : null;
+  const today = todayStr();
+  for(const sec of sections){
+    const sched = scheduleFor(sec.id);
+    if(!sched || !sched.active || sched.day!==DAY_NAMES[new Date().getDay()] || !sched.start) continue;
+    const already = sessions.find(s=>s.sectionId===sec.id && s.date===today);
+    if(already) continue;
+    const startMs = scheduledStartToday(sched);
+    if(Date.now() <= startMs + settings.gracePeriodMinutes*60000) continue;
+    // Only admin, or the OIC actually assigned to this section, is allowed to
+    // write this — everyone else's client just skips it (the Firestore rule
+    // would deny it anyway; this just avoids console noise from every other
+    // logged-in user's browser retrying it once a second).
+    const canWrite = currentUser.role==='admin' || (currentUser.role==='oic' && myIds.has(sec.id));
+    if(!canWrite) continue;
+    const missed = {scheduleId:sched.id, sectionId:sec.id, oicId:sec.oicId, oicName:sec.oicName, date:today,
+      scheduledStart:startMs, actualStart:null, actualEnd:null, duration:sched.duration, status:'missed', startedBy:null};
+    try{
+      await fsSetDoc(fsDoc(db,'sessions',`${sec.id}_${today}`), missed);
+    }catch(err){ console.error('[DATABASE] sweep missed-session', err.code, err.message); continue; }
+    pushAudit('System','GI Missed', `${sec.name} — grace period elapsed with no session started.`);
+    pushNotif('admin', 'GI Marked Missed', `${sec.name} did not start GI within the grace period.`, 'error');
+  }
+  // "GI starting soon" reminder — only relevant to the OIC actually running
+  // it, only fires once per section per day (remindersSent tracks that),
+  // and only in the window from 15 minutes before start up to start time.
+  if(currentUser.role==='oic'){
+    for(const sec of sections){
+      if(!myIds.has(sec.id)) continue;
+      const sched = scheduleFor(sec.id);
+      if(!sched || !sched.active || sched.day!==DAY_NAMES[new Date().getDay()] || !sched.start) continue;
+      const already = sessions.find(s=>s.sectionId===sec.id && s.date===today);
+      if(already) continue;
+      const reminderKey = `${sec.id}_${today}`;
+      if(remindersSent.has(reminderKey)) continue;
+      const startMs = scheduledStartToday(sched);
+      const minsUntil = (startMs - Date.now())/60000;
+      if(minsUntil > 0 && minsUntil <= 15){
+        remindersSent.add(reminderKey);
+        const mins = Math.max(1, Math.round(minsUntil));
+        pushNotif(currentUser.id, 'GI Starting Soon', `${sec.name} is scheduled to start in about ${mins} minute${mins===1?'':'s'}.`, 'info');
+        if(typeof Notification!=='undefined' && Notification.permission==='granted'){
+          try{ new Notification('GI Starting Soon', {body:`${sec.name} starts in about ${mins} minute${mins===1?'':'s'}.`}); }catch(e){}
+        }
+      }
+    }
+  }
+  // Only these screens show something that changes purely from the clock ticking
+  // (a live countdown, or a status pill that flips from upcoming→ready→ongoing on
+  // its own). Everywhere else — History filters, the date/status dropdowns, Export
+  // CSV, Sections, Users, Settings, etc. — has no reason to be rebuilt every second,
+  // and doing so was force-closing any open dropdown the moment you tapped it.
+  // (Actual session changes now arrive via the sessions listener, which already
+  // re-renders on its own — this is only for the pure clock-tick screens.)
+  const LIVE_TICK_VIEWS = new Set(['oic-gi','oic-home','student-home','admin-dashboard']);
+  if(currentView && LIVE_TICK_VIEWS.has(currentView)) render();
+}
+setInterval(sweep, 1000);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) sweep(); });
+
+/* ---------------------------- FIRESTORE SYNC ---------------------------- */
+/* Keeps the local users/sections/schedules arrays (used by every render
+   function unchanged) in real-time sync with Firestore. Started after
+   login, stopped on logout so no listener keeps running for a signed-out
+   session. */
+let firestoreUnsubs = [];
+function startFirestoreListeners(){
+  stopFirestoreListeners();
+  firestoreUnsubs.push(fsOnSnapshot(fsCollection(db,'sections'), snap=>{
+    sections = snap.docs.map(d=>({id:d.id, ...d.data()}));
+    if(currentView) render();
+  }, err=>console.error('[DATABASE] sections listener', err.code, err.message)));
+
+  firestoreUnsubs.push(fsOnSnapshot(fsCollection(db,'schedules'), snap=>{
+    schedules = snap.docs.map(d=>({id:d.id, ...d.data()}));
+    if(currentView) render();
+  }, err=>console.error('[DATABASE] schedules listener', err.code, err.message)));
+
+  firestoreUnsubs.push(fsOnSnapshot(fsCollection(db,'users'), snap=>{
+    users = snap.docs.map(d=>({id:d.id, ...d.data()}));
+    if(currentView) render();
+  }, err=>console.error('[DATABASE] users listener', err.code, err.message)));
+
+  firestoreUnsubs.push(fsOnSnapshot(fsCollection(db,'sessions'), snap=>{
+    sessions = snap.docs.map(d=>({id:d.id, ...d.data()}));
+    if(currentView) render();
+  }, err=>console.error('[DATABASE] sessions listener', err.code, err.message)));
+}
+function stopFirestoreListeners(){
+  firestoreUnsubs.forEach(unsub=>unsub());
+  firestoreUnsubs = [];
+}
+
+function showSignupScreen(){
+  $('#login-screen').style.display = 'none';
+  $('#signup-screen').style.display = 'flex';
+  loadSectionsForSignup();
+}
+function showLoginScreen(){
+  $('#signup-screen').style.display = 'none';
+  $('#login-screen').style.display = 'flex';
+}
+async function loadSectionsForSignup(){
+  const sel = $('#su-section');
+  try{
+    const snap = await fsGetDocs(fsCollection(db,'sections'));
+    const active = snap.docs.map(d=>({id:d.id, ...d.data()})).filter(s=>s.active);
+    if(active.length===0){
+      sel.innerHTML = '<option value="">No sections available yet — contact your administrator</option>';
+      return;
+    }
+    sel.innerHTML = active.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  }catch(err){
+    console.error('[DATABASE] loadSectionsForSignup', err.code, err.message);
+    sel.innerHTML = '<option value="">Could not load sections — check your connection</option>';
+  }
+}
+function signupErrorMessage(code){
+  const map = {
+    'auth/email-already-in-use':'That email is already registered. Try signing in instead.',
+    'auth/invalid-email':'That email address looks invalid.',
+    'auth/weak-password':'Password is too weak — use at least 6 characters.',
+    'auth/network-request-failed':'Unable to connect. Please check your internet connection and try again.',
+    'gims/duplicate-studentno':'That Student ID is already registered.',
+    'gims/passwords-mismatch':'Passwords do not match.',
+    'gims/missing-fields':'Please fill in all fields.'
+  };
+  return map[code] || 'Something went wrong. Please try again.';
+}
+async function handleSignup(){
+  const name = $('#su-name').value.trim();
+  const studentNo = $('#su-studentno').value.trim();
+  const email = $('#su-email').value.trim();
+  const sectionId = $('#su-section').value;
+  const password = $('#su-password').value;
+  const confirm = $('#su-confirm').value;
+  const errBox = $('#signup-err');
+  const btn = $('#signup-btn');
+  errBox.style.display = 'none';
+
+  if(!name || !studentNo || !email || !sectionId || !password || !confirm){
+    errBox.textContent = signupErrorMessage('gims/missing-fields'); errBox.style.display='block'; return;
+  }
+  if(password !== confirm){
+    errBox.textContent = signupErrorMessage('gims/passwords-mismatch'); errBox.style.display='block'; return;
+  }
+  if(password.length < 6){
+    errBox.textContent = signupErrorMessage('auth/weak-password'); errBox.style.display='block'; return;
+  }
+
+  btn.disabled = true; const originalLabel = btn.textContent; btn.textContent = 'Creating account…';
+  let createdAuthUser = null;
+  let studentIdReserved = false;
+  try{
+    // 1) Create the Firebase Auth account (this also signs the browser in as them).
+    const credential = await createUserWithEmailAndPassword(auth, email, password);
+    createdAuthUser = credential.user;
+
+    // 2) Reserve the Student ID. This doc's own security rule only allows
+    //    CREATE, never UPDATE — so if this ID was already taken, Firestore
+    //    evaluates the write as an update (since the doc already exists)
+    //    and rejects it. That rejection IS our uniqueness check, enforced
+    //    by the server, with no Cloud Function needed.
+    try{
+      await fsSetDoc(fsDoc(db,'studentIds',studentNo), {uid:createdAuthUser.uid});
+      studentIdReserved = true;
+    }catch(reserveErr){
+      console.error('[DATABASE] reserve studentId failed', reserveErr.code, reserveErr.message);
+      throw {code:'gims/duplicate-studentno'};
+    }
+
+    // 3) Create the profile — role is hard-set to 'student' here in the code
+    //    AND enforced server-side by the Firestore rule, so nothing (not
+    //    even a modified request) can register as anything but a student.
+    const profile = {
+      name, email, role:'student', status:'active', sectionId, studentNo,
+      createdAt: fsServerTimestamp(), updatedAt: fsServerTimestamp()
+    };
+    await fsSetDoc(fsDoc(db,'users',createdAuthUser.uid), profile);
+
+    // From this point on, the account AND profile both exist in Firestore —
+    // signup itself succeeded. Anything below is just moving to the app UI,
+    // so a glitch here should NOT roll back a real, successful signup.
+    try{
+      currentUser = {id:createdAuthUser.uid, ...profile};
+      startFirestoreListeners();
+      pushAudit(name, 'Account Created (Self-Signup)', `Student — ${sectionName(sectionId)}`);
+      $('#signup-screen').style.display='none';
+      $('#app').style.display='block';
+      navigate('student-home');
+    }catch(postSignupErr){
+      console.error('[APP] post-signup UI error (account was still created fine)', postSignupErr);
+      $('#signup-screen').style.display='none';
+      $('#app').style.display='block';
+      navigate('student-home');
+    }
+  }catch(err){
+    console.error('[AUTH]', err.code || err, err.message || '');
+    // Roll back the Auth account if anything after its creation failed,
+    // so a rejected signup doesn't leave an orphaned login with no profile.
+    if(createdAuthUser){
+      // Delete the studentIds reservation FIRST, while still signed in as
+      // this user — the rule only lets you delete a reservation you made
+      // yourself, and deleting the Auth account below signs you out.
+      if(studentIdReserved){
+        try{ await fsDeleteDoc(fsDoc(db,'studentIds',studentNo)); }
+        catch(cleanupErr){ console.error('[DATABASE] studentId rollback failed', cleanupErr); }
+      }
+      try{ await deleteUser(createdAuthUser); }
+      catch(cleanupErr){ console.error('[AUTH] rollback failed', cleanupErr); }
+    }
+    errBox.textContent = signupErrorMessage(err.code);
+    errBox.style.display = 'block';
+  } finally {
+    btn.disabled = false; btn.textContent = originalLabel;
+  }
+}
+
+/* ---------------------------- AUTH ---------------------------- */
+function togglePasswordVisibility(){ toggleFieldVisibility('login-password', $('#pw-toggle-btn')); }
+function toggleFieldVisibility(inputId, btn){
+  const input = document.getElementById(inputId);
+  const showing = input.type === 'text';
+  input.type = showing ? 'password' : 'text';
+  btn.innerHTML = showing ? ICON_EYE : ICON_EYE_OFF;
+  btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+}
+/* Real Firebase Authentication. Firestore-backed user profiles arrive in
+   the next phase — for now, the profile (name/role/section/active) is
+   still looked up from the local `users` seed array by email, matched
+   against whichever account actually authenticated with Firebase. */
+function authErrorMessage(code){
+  const map = {
+    'auth/invalid-credential':'The email or password is incorrect.',
+    'auth/invalid-email':'That email address looks invalid.',
+    'auth/user-not-found':'The email or password is incorrect.',
+    'auth/wrong-password':'The email or password is incorrect.',
+    'auth/too-many-requests':'Too many attempts. Please wait a moment and try again.',
+    'auth/network-request-failed':'Unable to connect. Please check your internet connection and try again.',
+    'gims/no-profile':'No GIMS profile is set up for this account yet. Contact your administrator.',
+    'gims/disabled':'This account has been disabled. Contact your administrator.'
+  };
+  return map[code] || 'Something went wrong. Please try again.';
+}
+async function handleLogin(){
+  const email = $('#login-email').value.trim();
+  const pass = $('#login-password').value;
+  const errBox = $('#login-err');
+  const btn = $('#login-btn');
+  errBox.style.display = 'none';
+  if(!email || !pass){
+    errBox.textContent = 'Please enter both email and password.';
+    errBox.style.display = 'block';
+    return;
+  }
+  btn.disabled = true;
+  const originalLabel = btn.textContent;
+  btn.textContent = 'Signing in…';
+  try{
+    const credential = await signInWithEmailAndPassword(auth, email, pass);
+    const fbUser = credential.user;
+    const profileSnap = await fsGetDoc(fsDoc(db,'users',fbUser.uid));
+    if(!profileSnap.exists()){
+      await signOut(auth);
+      throw {code:'gims/no-profile'};
+    }
+    const profile = {id:fbUser.uid, ...profileSnap.data()};
+    if(profile.status!=='active'){
+      await signOut(auth);
+      throw {code:'gims/disabled'};
+    }
+    currentUser = profile;
+    startFirestoreListeners();
+    pushAudit(profile.name, 'Login', `Signed in as ${profile.role}.`);
+    if(window.Notification && Notification.permission==='default'){ Notification.requestPermission(); }
+    $('#login-screen').style.display='none';
+    $('#app').style.display='block';
+    const home = profile.role==='admin' ? 'admin-dashboard' : profile.role==='oic' ? 'oic-home' : 'student-home';
+    navigate(home);
+  } catch(err){
+    console.error('[AUTH]', err.code || err, err.message || '');
+    errBox.textContent = authErrorMessage(err.code);
+    errBox.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = originalLabel;
+  }
+}
+function forgotPassword(){
+  const email = $('#login-email').value.trim();
+  if(!email){ toast('Enter your email above first, then tap "Forgot password?" again.', 'warn'); return; }
+  toast('Password reset is not wired up yet — coming in a later phase.', 'warn');
+}
+async function restoreSessionFromAuth(fbUser){
+  const sessionCheck = $('#session-check');
+  if(!fbUser){
+    // No persisted Firebase session — show the normal login screen.
+    if(sessionCheck) sessionCheck.style.display='none';
+    $('#login-screen').style.display='flex';
+    return;
+  }
+  try{
+    const profileSnap = await fsGetDoc(fsDoc(db,'users',fbUser.uid));
+    if(!profileSnap.exists()){
+      console.error('[AUTH] restore: no profile doc for', fbUser.uid);
+      await signOut(auth);
+      if(sessionCheck) sessionCheck.style.display='none';
+      $('#login-screen').style.display='flex';
+      return;
+    }
+    const profile = {id:fbUser.uid, ...profileSnap.data()};
+    if(profile.status!=='active'){
+      console.error('[AUTH] restore: profile not active', profile.status);
+      await signOut(auth);
+      if(sessionCheck) sessionCheck.style.display='none';
+      $('#login-screen').style.display='flex';
+      return;
+    }
+    currentUser = profile;
+    startFirestoreListeners();
+    if(sessionCheck) sessionCheck.style.display='none';
+    $('#login-screen').style.display='none';
+    $('#app').style.display='block';
+    const home = profile.role==='admin' ? 'admin-dashboard' : profile.role==='oic' ? 'oic-home' : 'student-home';
+    navigate(home);
+  }catch(err){
+    console.error('[AUTH] restore session failed', err.code || err, err.message || '');
+    if(sessionCheck) sessionCheck.style.display='none';
+    $('#login-screen').style.display='flex';
+  }
+}
+async function logout(){
+  pushAudit(currentUser.name, 'Logout', '');
+  stopFirestoreListeners();
+  try{ await signOut(auth); }catch(e){ console.error('[AUTH] sign-out error', e); }
+  currentUser = null;
+  users = []; sections = []; schedules = [];
+  $('#app').style.display='none';
+  $('#login-screen').style.display='flex';
+  $('#login-email').value=''; $('#login-password').value='';
+}
+
+/* ---------------------------- NAV CONFIG ---------------------------- */
+const DASH_ICONS = {
+  sections:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>',
+  oics:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>',
+  scheduled: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>',
+  completed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="8 12 11 15 16 9"></polyline></svg>',
+  ongoing:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>',
+  missed:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>',
+  history:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"></path><polyline points="3 4 3 9 8 9"></polyline><polyline points="12 7 12 12 15.5 14"></polyline></svg>',
+  audit:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 7.7 8 9 4.6-1.3 8-4.5 8-9V6z"></path><polyline points="9 12 11 14 15.5 9.5"></polyline></svg>',
+  settings:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.14.36.4.66.73.85.32.19.7.27 1.07.24H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>',
+  home:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path></svg>',
+  reports:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"></line><rect x="6" y="12" width="3" height="6"></rect><rect x="11" y="7" width="3" height="11"></rect><rect x="16" y="4" width="3" height="14"></rect></svg>',
+  profile:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>',
+  more:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>',
+  calendarGrid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"></circle></svg>',
+};
+
+const NAV = {
+  admin: [
+    {id:'admin-dashboard', label:'Dashboard', ic:DASH_ICONS.home},
+    {id:'admin-schedules', label:'Schedules', ic:DASH_ICONS.scheduled},
+    {id:'admin-sections', label:'Sections', ic:DASH_ICONS.sections},
+    {id:'admin-history', label:'GI History', ic:DASH_ICONS.history},
+    {id:'admin-reports', label:'Reports', ic:DASH_ICONS.reports},
+    {id:'admin-calendar', label:'Calendar', ic:DASH_ICONS.calendarGrid},
+    {id:'admin-audit', label:'Audit Log', ic:DASH_ICONS.audit},
+    {id:'admin-settings', label:'Settings', ic:DASH_ICONS.settings},
+    {id:'admin-more', label:'More', ic:DASH_ICONS.more, mobileOnly:true},
+  ],
+  oic: [
+    {id:'oic-home', label:'Home', ic:DASH_ICONS.home},
+    {id:'oic-schedule', label:'Schedule', ic:DASH_ICONS.scheduled},
+    {id:'oic-gi', label:'Start GI', ic:DASH_ICONS.ongoing},
+    {id:'oic-history', label:'History', ic:DASH_ICONS.history},
+    {id:'oic-profile', label:'Profile', ic:DASH_ICONS.profile},
+  ],
+  student: [
+    {id:'student-home', label:'Home', ic:DASH_ICONS.home},
+    {id:'student-schedule', label:'Schedule', ic:DASH_ICONS.scheduled},
+    {id:'student-history', label:'History', ic:DASH_ICONS.history},
+    {id:'student-profile', label:'Profile', ic:DASH_ICONS.profile},
+  ]
+};
+const BOTTOM_NAV = {
+  admin: ['admin-dashboard','admin-schedules','admin-reports','admin-sections','admin-more'],
+  oic: ['oic-home','oic-schedule','oic-gi','oic-history','oic-profile'],
+  student: ['student-home','student-schedule','student-history','student-profile']
+};
+const TITLES = {
+  'admin-dashboard':['Dashboard','Overview of all Ground Improvement activity'],
+  'admin-schedules':['Schedules','Configure GI day, time and duration per section'],
+  'admin-sections':['Sections','Manage BSIT sections and assigned OICs'],
+  'admin-history':['GI History','Full record of past sessions'],
+  'admin-reports':['Reports','Daily, weekly and monthly performance'],
+  'admin-calendar':['Calendar','All scheduled GI sessions at a glance'],
+  'admin-audit':['Audit Log','Every important action, tracked'],
+  'admin-settings':['Settings','Reminder window, grace period, defaults'],
+  'admin-more':['More','Additional tools and management'],
+  'oic-home':['Home','Your section at a glance'],
+  'oic-schedule':['My Schedule',''],
+  'oic-gi':['Ground Improvement','Start and monitor your session'],
+  'oic-history':['GI History','Past sessions for your section'],
+  'oic-profile':['Profile',''],
+  'student-home':['Home','Today at a glance'],
+  'student-schedule':['My Schedule',''],
+  'student-history':['My GI History',''],
+  'student-profile':['Profile','']
+};
+
+function buildSidebar(){
+  const items = NAV[currentUser.role];
+  const nav = items.filter(i=>!i.mobileOnly).map(i=>`<div class="navitem ${i.id===currentView?'active':''}" onclick="navigate('${i.id}')"><span class="ic">${i.ic}</span>${i.label}</div>`).join('');
+  $('#sidebar').innerHTML = `
+    <div class="brand"><span class="mark" role="img" aria-label="Infotech Organization logo"></span><div><span class="t1">GIMS</span><span class="t2">Ground Improvement</span></div></div>
+    <div>${nav}</div>
+    <div class="sidebar-foot">
+      <div class="user-chip">
+        <div class="av">${initials(currentUser.name)}</div>
+        <div class="who"><span class="nm">${currentUser.name}</span><span class="rl">${currentUser.role}</span></div>
+        <button class="theme-btn" onclick="toggleTheme()" aria-label="Toggle dark mode">${THEME_ICONS}</button>
+      </div>
+      <button class="logout-btn" onclick="logout()">Log Out</button>
+    </div>`;
+  const bn = BOTTOM_NAV[currentUser.role];
+  const homeId = bn[0]; // convention: first entry in each BOTTOM_NAV array is the primary/"Home" destination
+  const rest = bn.slice(1);
+  const splitAt = Math.ceil(rest.length/2);
+  const leftIds = rest.slice(0, splitAt);
+  const rightIds = rest.slice(splitAt);
+  const chipPalette = ['bn-c-blue','bn-c-purple','bn-c-green','bn-c-pink'];
+  let chipIdx = 0;
+  const renderSideItem = id=>{
+    const item = items.find(i=>i.id===id);
+    const colorClass = chipPalette[chipIdx % chipPalette.length]; chipIdx++;
+    return `<div class="bn-item ${id===currentView?'active':''}" onclick="navigate('${id}')">
+      <div class="bn-chip ${colorClass}"><span class="ic">${item.ic}</span></div>
+      <span class="bn-label">${item.label}</span>
+    </div>`;
+  };
+  const homeItem = items.find(i=>i.id===homeId);
+  const homeActive = homeId===currentView;
+  $('#bottom-nav').innerHTML = `
+    <div class="bn-row">
+      <div class="bn-side">${leftIds.map(renderSideItem).join('')}</div>
+      <div class="bn-fab-spacer"></div>
+      <div class="bn-side">${rightIds.map(renderSideItem).join('')}</div>
+      <div class="bn-fab-wrap" onclick="navigate('${homeId}')">
+        <div class="bn-fab ${homeActive?'active':''}">${homeItem.ic}</div>
+        <div class="bn-fab-label ${homeActive?'active':''}">${homeItem.label}</div>
+      </div>
+    </div>`;
+}
+
+function openMobileSettings(){
+  if(currentUser.role==='admin') navigate('admin-settings');
+  else if(currentUser.role==='oic') navigate('oic-profile');
+  else navigate('student-profile');
+}
+function navigate(view){
+  currentView = view;
+  const t = TITLES[view] || ['',''];
+  $('#topbar-title').textContent = t[0];
+  $('#topbar-sub').textContent = t[1];
+  buildSidebar();
+  render();
+}
+
+/* ---------------------------- RENDER DISPATCH ---------------------------- */
+function render(){
+  if(!currentUser || !currentView) return;
+  const root = $('#view-root');
+  const fn = {
+    'admin-dashboard': renderAdminDashboard,
+    'admin-schedules': renderAdminSchedules,
+    'admin-sections': renderAdminSections,
+    'admin-users': renderAdminUsers,
+    'admin-history': renderHistory,
+    'admin-reports': renderReports,
+    'admin-calendar': renderCalendar,
+    'admin-audit': renderAudit,
+    'admin-settings': renderSettings,
+    'admin-more': renderAdminMore,
+    'oic-home': renderOicHome,
+    'oic-schedule': renderOicSchedule,
+    'oic-gi': renderOicGi,
+    'oic-history': renderHistory,
+    'oic-profile': renderProfile,
+    'student-home': renderStudentHome,
+    'student-schedule': renderStudentSchedule,
+    'student-history': renderHistory,
+    'student-profile': renderProfile,
+  }[currentView];
+  const scrollY = window.scrollY;
+  // A full re-render happens every second (sweep() → render(), for live timers
+  // and status updates). Without this, swiping a .table-scroll table sideways
+  // gets reset to the left edge within ~1 second, mid-swipe.
+  const tableScrollLefts = Array.from(root.querySelectorAll('.table-scroll')).map(el=>el.scrollLeft);
+  if(fn) root.innerHTML = fn();
+  root.querySelectorAll('.table-scroll').forEach((el,i)=>{ if(tableScrollLefts[i]) el.scrollLeft = tableScrollLefts[i]; });
+  window.scrollTo(0, scrollY);
+  renderNotifDot();
+}
+
+/* ---------------------------- STATUS PILL ---------------------------- */
+function statusPill(status){
+  const map = {
+    upcoming:['Upcoming','pill-upcoming'], ready:['Ready','pill-ready'], ongoing:['Ongoing','pill-ongoing'],
+    completed:['Completed','pill-completed'], 'late-completed':['Completed (Late)','pill-completed'],
+    late:['Late','pill-late'], missed:['Missed','pill-missed'], 'missed-pending':['Missed','pill-missed'],
+    cancelled:['Cancelled','pill-cancelled'], inactive:['Inactive','pill-cancelled']
+  };
+  const [label,cls] = map[status] || [status,'pill-upcoming'];
+  return `<span class="pill ${cls}"><span class="pill-dot"></span>${label}</span>`;
+}
+
+/* ================= ADMIN: DASHBOARD ================= */
+function renderAdminDashboard(){
+  const today = DAY_NAMES[new Date().getDay()];
+  const todays = sections.filter(s=>{const sc=scheduleFor(s.id); return sc && sc.active && sc.day===today;});
+  const statuses = todays.map(s=>({sec:s, live:liveStatus(s)}));
+  const completed = statuses.filter(x=>['completed'].includes(x.live.status)).length;
+  const ongoing = statuses.filter(x=>x.live.status==='ongoing').length;
+  const missed = statuses.filter(x=>['missed','missed-pending'].includes(x.live.status)).length;
+
+  // Color rule, applied consistently everywhere on this screen (and Reports):
+  // red = needs attention, green = success, neutral = plain informational count.
+  const cards = [
+    ['Total Sections', sections.length, DASH_ICONS.sections, 'var(--text)'],
+    ['Total OICs', users.filter(u=>u.role==='oic').length, DASH_ICONS.oics, 'var(--text)'],
+    ['GI Scheduled Today', todays.length, DASH_ICONS.scheduled, 'var(--text)'],
+    ['Ongoing Now', ongoing, DASH_ICONS.ongoing, 'var(--text)'],
+    ['Completed Today', completed, DASH_ICONS.completed, 'var(--green)'],
+  ];
+  const cardsHtml = cards.map(([label,val,ic,color])=>`
+    <div class="overview-cell">
+      <div class="overview-ic" style="color:${color}">${ic}</div>
+      <div class="overview-val" style="color:${color}">${val}</div>
+      <div class="overview-label">${label}</div>
+    </div>`).join('');
+
+  const attnClass = missed>0 ? 'attn-alert' : 'attn-ok';
+  const attnIcon = missed>0 ? DASH_ICONS.missed : DASH_ICONS.completed;
+  const attnText = missed>0
+    ? `${missed} section${missed===1?'':'s'} did not start Ground Improvement within the grace period today.`
+    : `No missed Ground Improvement sessions today.`;
+
+  const canCover = new Set(['upcoming','ready','late','missed']);
+  const list = statuses.length ? statuses.map(({sec,live})=>`
+    <div class="sched-item">
+      <div class="row gap-12">
+        <div class="avatar-sm">${initials(sec.name)}</div>
+        <div>
+          <div class="sec">${sec.name}</div>
+          <div class="meta">${scheduleTimeLabel(live.sched)} • OIC: ${sectionOicName(sec)}</div>
+        </div>
+      </div>
+      <div class="row gap-8" style="align-items:center;">
+        ${canCover.has(live.status) ? `<button class="btn btn-ghost btn-sm" onclick="startGi('${sec.id}', true)" title="Start this section's GI yourself if the assigned OIC is absent today — doesn't change who's normally assigned">Start for OIC</button>` : ''}
+        ${statusPill(live.status)}
+      </div>
+    </div>`).join('') : `<div class="empty-state"><span class="icon">🌿</span>No Ground Improvement scheduled today.</div>`;
+
+  const heroSub = todays.length
+    ? `${todays.length} section${todays.length===1?'':'s'} scheduled for Ground Improvement today.`
+    : `No Ground Improvement is scheduled today.`;
+  return `
+    ${pageHero(heroSub)}
+    <div class="overview-panel">
+      <div class="attn-row ${attnClass}">
+        <div class="attn-ic">${attnIcon}</div>
+        <div>
+          <div class="attn-val">${missed}</div>
+          <div class="attn-label">Missed Today</div>
+        </div>
+        <div class="attn-text">${attnText}</div>
+      </div>
+      <div class="overview-title">Overview — Today</div>
+      <div class="overview-grid">${cardsHtml}</div>
+    </div>
+    <div class="two-col">
+      <div class="card panel">
+        <div class="section-title">Today's Schedule — ${today}</div>
+        ${list}
+      </div>
+      <div class="card panel">
+        <div class="section-title">Recent Notifications</div>
+        ${notifRecentList('admin')}
+      </div>
+    </div>`;
+}
+
+function notifRecentList(scopeUserId){
+  const items = notifications.filter(n=>n.userId===scopeUserId).slice(0,6);
+  if(!items.length) return `<div class="empty-state"><span class="icon">🔔</span>No notifications yet.</div>`;
+  return items.map(n=>`<div class="notif-item"><div class="t">${notifIcon(n.type)} ${n.title}</div><div class="m">${n.message}</div><div class="ts">${timeAgo(n.timestamp)}</div></div>`).join('');
+}
+function notifIcon(type){ return {success:'✅', warn:'⚠️', error:'❌', info:'🔔'}[type] || '🔔'; }
+
+/* ================= ADMIN: SCHEDULES ================= */
+function buildScheduleRows(){
+  const q = scheduleSearchQuery.trim().toLowerCase();
+  let list = q ? schedules.filter(sc=>sectionName(sc.sectionId).toLowerCase().includes(q) || sc.day.toLowerCase().includes(q)) : schedules.slice();
+  const yearOf = sc => { const sec = sections.find(s=>s.id===sc.sectionId); return sec ? sec.year : 999; };
+  const DAY_ORDER = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  list = list.slice().sort((a,b)=>{
+    if(scheduleSortBy==='year') return yearOf(a)-yearOf(b) || sectionName(a.sectionId).localeCompare(sectionName(b.sectionId));
+    if(scheduleSortBy==='section') return sectionName(a.sectionId).localeCompare(sectionName(b.sectionId));
+    if(scheduleSortBy==='day') return DAY_ORDER.indexOf(a.day)-DAY_ORDER.indexOf(b.day) || sectionName(a.sectionId).localeCompare(sectionName(b.sectionId));
+    return 0;
+  });
+  if(!list.length) return `<tr><td colspan="6"><div class="empty-state">No schedules match "${scheduleSearchQuery}".</div></td></tr>`;
+  return list.map(sc=>`
+    <tr>
+      <td><b>${sectionName(sc.sectionId)}</b></td>
+      <td>${sc.day}</td>
+      <td>${scheduleTimeLabel(sc)}</td>
+      <td>${sc.duration} min</td>
+      <td>${sc.active ? '<span class="pill pill-completed">Active</span>' : '<span class="pill pill-cancelled">Disabled</span>'}</td>
+      <td>
+        <div class="row gap-8">
+          <button class="btn btn-ghost btn-sm" onclick="openScheduleModal('${sc.id}')">Edit</button>
+          <button class="btn btn-sm ${sc.active?'btn-danger':'btn-amber'}" onclick="toggleSchedule('${sc.id}')">${sc.active?'Disable':'Enable'}</button>
+          <button class="btn btn-sm btn-danger" onclick="confirmDeleteSchedule('${sc.id}')">Delete</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+function filterSchedules(v){
+  scheduleSearchQuery = v;
+  const tbody = document.getElementById('schedules-tbody');
+  if(tbody) tbody.innerHTML = buildScheduleRows();
+}
+function sortSchedules(v){
+  scheduleSortBy = v;
+  const tbody = document.getElementById('schedules-tbody');
+  if(tbody) tbody.innerHTML = buildScheduleRows();
+}
+function renderAdminSchedules(){
+  return `
+    <div class="row between" style="margin-bottom:16px;">
+      <div class="section-title" style="margin:0;">All Schedules (${schedules.length})</div>
+      <button class="btn btn-primary" onclick="openScheduleModal(null)">+ Add Schedule</button>
+    </div>
+    <div class="toolbar">
+      <input class="search-input" placeholder="Search by section or day…" value="${scheduleSearchQuery}" oninput="filterSchedules(this.value)">
+      <select class="select-input" onchange="sortSchedules(this.value)">
+        <option value="year" ${scheduleSortBy==='year'?'selected':''}>Sort: Year Level</option>
+        <option value="section" ${scheduleSortBy==='section'?'selected':''}>Sort: Section Name</option>
+        <option value="day" ${scheduleSortBy==='day'?'selected':''}>Sort: Day</option>
+      </select>
+    </div>
+    <div class="card table-scroll"><table>
+      <thead><tr><th>Section</th><th>Day</th><th>Time</th><th>Duration</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="schedules-tbody">${buildScheduleRows()}</tbody>
+    </table></div>`;
+}
+function confirmDeleteSchedule(id){
+  const sc = schedules.find(s=>s.id===id);
+  if(!sc) return;
+  showModal(`
+    <h3>Delete Schedule?</h3>
+    <div class="msub">This will permanently delete the ${sc.day} schedule for <b>${sectionName(sc.sectionId)}</b>. This cannot be undone.</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="deleteSchedule('${id}')">Delete Schedule</button>
+    </div>`);
+}
+async function deleteSchedule(id){
+  const sc = schedules.find(s=>s.id===id);
+  const deleteBtn = document.querySelector('.modal .btn-danger');
+  if(deleteBtn){ deleteBtn.disabled = true; deleteBtn.textContent = 'Deleting…'; }
+  try{
+    await fsDeleteDoc(fsDoc(db,'schedules',id));
+    // No local array edit needed — the schedules listener in
+    // startFirestoreListeners() picks this up in real time for every
+    // connected user (admin, the assigned OIC, and their students) and
+    // re-renders automatically.
+    pushAudit(currentUser.name, 'Schedule Deleted', sc ? `${sc.day} schedule for ${sectionName(sc.sectionId)} removed.` : id);
+    closeModal();
+    toast('Schedule deleted.', 'success');
+  }catch(err){
+    console.error('[DATABASE] deleteSchedule', err.code, err.message);
+    toast('Could not delete schedule. Check your connection and try again.', 'error');
+    if(deleteBtn){ deleteBtn.disabled = false; deleteBtn.textContent = 'Delete Schedule'; }
+  }
+}
+async function toggleSchedule(id){
+  const sc = schedules.find(s=>s.id===id);
+  const newActive = !sc.active;
+  try{
+    await fsUpdateDoc(fsDoc(db,'schedules',id), {active:newActive});
+    pushAudit(currentUser.name, 'Schedule Toggled', `${sectionName(sc.sectionId)} schedule ${newActive?'enabled':'disabled'}.`);
+    toast(`Schedule ${newActive?'enabled':'disabled'}.`, 'success');
+  }catch(err){
+    console.error('[DATABASE] toggleSchedule', err.code, err.message);
+    toast('Could not update schedule. Check your connection and try again.', 'error');
+  }
+}
+function openScheduleModal(id){
+  const sc = id ? schedules.find(s=>s.id===id) : null;
+  const usedSectionIds = schedules.map(s=>s.sectionId);
+  const availableSections = sections.filter(s=>!usedSectionIds.includes(s.id));
+  const dayOptions = DAY_NAMES.slice(1,7).map(d=>`<option ${sc&&sc.day===d?'selected':''}>${d}</option>`).join('');
+  const sectionField = sc
+    ? `<div class="field"><label>Section</label><select id="m-section" disabled><option>${sectionName(sc.sectionId)}</option></select></div>`
+    : `<div class="field">
+        <label>Sections — pick one or more to give the same day/time/duration</label>
+        ${availableSections.length ? `
+        <div class="check-list">
+          ${availableSections.map(s=>`<label class="check-row">
+            <input type="checkbox" class="m-section-cb" value="${s.id}"> ${s.name} <small>Year ${s.year}</small>
+          </label>`).join('')}
+        </div>
+        <div style="margin-top:6px;"><button type="button" class="btn btn-ghost btn-sm" onclick="toggleAllScheduleSections(true)">Select All</button> <button type="button" class="btn btn-ghost btn-sm" onclick="toggleAllScheduleSections(false)">Select None</button></div>
+        ` : `<div class="empty-state">Every section already has a schedule.</div>`}
+      </div>`;
+  showModal(`
+    <h3>${sc?'Edit Schedule':'Add Schedule'}</h3>
+    <div class="msub">${sc?'Set day, time window and duration.':'Check as many sections as share this same time slot — one save creates all of them at once.'} Leave time blank for "afternoon" style schedules — mark exact time later.</div>
+    ${sectionField}
+    <div class="field"><label>Day</label><select id="m-day">${dayOptions}</select></div>
+    <div class="row gap-12">
+      <div class="field" style="flex:1;"><label>Start Time</label><input type="time" id="m-start" value="${sc&&sc.start?sc.start:''}"></div>
+      <div class="field" style="flex:1;"><label>End Time (optional)</label><input type="time" id="m-end" value="${sc&&sc.end?sc.end:''}"></div>
+    </div>
+    <div class="field"><label>Duration (minutes)</label><input type="number" id="m-duration" min="5" step="5" value="${sc?sc.duration:settings.defaultDurationMinutes}"></div>
+    <div class="field"><label>Note (shown when time is unspecified)</label><input type="text" id="m-note" value="${sc?sc.note||'':''}" placeholder="e.g. Afternoon — exact time TBD"></div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:6px;"><input type="checkbox" id="m-recurring" ${!sc||sc.recurring?'checked':''}> Recurring weekly</label>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSchedule('${id||''}')">Save Schedule</button>
+    </div>`);
+}
+function toggleAllScheduleSections(state){
+  document.querySelectorAll('.m-section-cb').forEach(cb=>cb.checked=state);
+}
+async function saveSchedule(id){
+  const day = $('#m-day').value;
+  const start = $('#m-start').value || null, end = $('#m-end').value || null;
+  const duration = parseInt($('#m-duration').value)||settings.defaultDurationMinutes;
+  const note = $('#m-note').value; const recurring = $('#m-recurring').checked;
+  const saveBtn = document.querySelector('.modal .btn-primary');
+  if(saveBtn){ saveBtn.disabled = true; saveBtn.textContent = 'Saving…'; }
+  try{
+    if(id){
+      const sc = schedules.find(s=>s.id===id);
+      await fsUpdateDoc(fsDoc(db,'schedules',id), {day,start,end,duration,note,recurring});
+      pushAudit(currentUser.name, 'Schedule Edited', `${sectionName(sc.sectionId)} schedule updated.`);
+      closeModal(); toast('Schedule saved.', 'success');
+    } else {
+      const checked = Array.from(document.querySelectorAll('.m-section-cb:checked')).map(cb=>cb.value);
+      if(!checked.length){
+        toast('Select at least one section.', 'error');
+        if(saveBtn){ saveBtn.disabled=false; saveBtn.textContent='Save Schedule'; }
+        return;
+      }
+      // One atomic batch — either every selected section gets its schedule,
+      // or (if something fails) none of them do. No risk of "6 of 8 saved."
+      const batch = fsWriteBatch();
+      checked.forEach(sectionId=>{
+        const ref = fsDoc(fsCollection(db,'schedules'));
+        batch.set(ref, {sectionId, day, start, end, duration, active:true, recurring, note});
+      });
+      await batch.commit();
+      const summary = checked.length===1
+        ? `${sectionName(checked[0])} — ${day} ${scheduleTimeLabel({start,end,note})}`
+        : `${checked.length} sections — ${day} ${scheduleTimeLabel({start,end,note})}`;
+      pushAudit(currentUser.name, 'Schedule Created', summary);
+      closeModal();
+      toast(checked.length===1 ? 'Schedule saved.' : `${checked.length} schedules created.`, 'success');
+    }
+  }catch(err){
+    console.error('[DATABASE] saveSchedule', err.code, err.message);
+    toast('Could not save schedule. Check your connection and try again.', 'error');
+    if(saveBtn){ saveBtn.disabled = false; saveBtn.textContent = 'Save Schedule'; }
+  }
+}
+
+/* ================= ADMIN: SECTIONS ================= */
+function buildSectionRows(){
+  const q = sectionSearchQuery.trim().toLowerCase();
+  let filtered = q ? sections.filter(sec=>sec.name.toLowerCase().includes(q) || sectionOicName(sec).toLowerCase().includes(q)) : sections.slice();
+  filtered = filtered.slice().sort((a,b)=>{
+    if(sectionSortBy==='year') return a.year-b.year || a.name.localeCompare(b.name);
+    if(sectionSortBy==='name') return a.name.localeCompare(b.name);
+    if(sectionSortBy==='oic') return sectionOicName(a).localeCompare(sectionOicName(b)) || a.name.localeCompare(b.name);
+    return 0;
+  });
+  if(!filtered.length) return `<tr><td colspan="6"><div class="empty-state">No sections match "${sectionSearchQuery}".</div></td></tr>`;
+  return filtered.map(sec=>{
+    const sched = scheduleFor(sec.id);
+    return `<tr>
+      <td><b>${sec.name}</b></td>
+      <td>Year ${sec.year}</td>
+      <td>${sectionOicName(sec)}</td>
+      <td>${sched?`${sched.day} · ${scheduleTimeLabel(sched)}`:'—'}</td>
+      <td>${sec.active?'<span class="pill pill-completed">Active</span>':'<span class="pill pill-cancelled">Inactive</span>'}</td>
+      <td><div class="row gap-8">
+        <button class="btn btn-ghost btn-sm" onclick="openSectionModal('${sec.id}')">Edit</button>
+        <button class="btn btn-sm ${sec.active?'btn-danger':'btn-amber'}" onclick="toggleSection('${sec.id}')">${sec.active?'Disable':'Enable'}</button>
+        <button class="btn btn-sm btn-danger" onclick="confirmDeleteSection('${sec.id}')">Delete</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+function filterSections(v){
+  sectionSearchQuery = v;
+  const tbody = document.getElementById('sections-tbody');
+  if(tbody) tbody.innerHTML = buildSectionRows();
+}
+function sortSections(v){
+  sectionSortBy = v;
+  const tbody = document.getElementById('sections-tbody');
+  if(tbody) tbody.innerHTML = buildSectionRows();
+}
+function confirmDeleteSection(id){
+  const sec = sections.find(s=>s.id===id);
+  if(!sec) return;
+  const sched = scheduleFor(id);
+  showModal(`
+    <h3>Delete Section?</h3>
+    <div class="msub">This will permanently delete <b>${sec.name}</b>${sched?' and its schedule':''}. Past GI History for this section is kept for records, but will show "—" where the section name used to be. This cannot be undone.</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="deleteSection('${id}')">Delete Section</button>
+    </div>`);
+}
+async function deleteSection(id){
+  const sec = sections.find(s=>s.id===id);
+  const sched = scheduleFor(id);
+  const deleteBtn = document.querySelector('.modal .btn-danger');
+  if(deleteBtn){ deleteBtn.disabled = true; deleteBtn.textContent = 'Deleting…'; }
+  try{
+    // One atomic batch — the section and its schedule (if any) are removed
+    // together, so we never leave a schedule pointing at a section that no
+    // longer exists.
+    const batch = fsWriteBatch();
+    batch.delete(fsDoc(db,'sections',id));
+    if(sched) batch.delete(fsDoc(db,'schedules',sched.id));
+    await batch.commit();
+    pushAudit(currentUser.name, 'Section Deleted', sec ? sec.name : id);
+    closeModal();
+    toast('Section deleted.', 'success');
+  }catch(err){
+    console.error('[DATABASE] deleteSection', err.code, err.message);
+    toast('Could not delete section. Check your connection and try again.', 'error');
+    if(deleteBtn){ deleteBtn.disabled = false; deleteBtn.textContent = 'Delete Section'; }
+  }
+}
+function renderAdminSections(){
+  return `
+    <div class="row between" style="margin-bottom:16px;">
+      <div class="section-title" style="margin:0;">Sections (${sections.length})</div>
+      <button class="btn btn-primary" onclick="openSectionModal(null)">+ Add Section</button>
+    </div>
+    <div class="toolbar">
+      <input class="search-input" placeholder="Search by section or OIC…" value="${sectionSearchQuery}" oninput="filterSections(this.value)">
+      <select class="select-input" onchange="sortSections(this.value)">
+        <option value="year" ${sectionSortBy==='year'?'selected':''}>Sort: Year Level</option>
+        <option value="name" ${sectionSortBy==='name'?'selected':''}>Sort: Section Name</option>
+        <option value="oic" ${sectionSortBy==='oic'?'selected':''}>Sort: OIC Name</option>
+      </select>
+    </div>
+    <div class="card table-scroll"><table>
+      <thead><tr><th>Section</th><th>Year Level</th><th>OIC</th><th>Schedule</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="sections-tbody">${buildSectionRows()}</tbody>
+    </table></div>`;
+}
+async function toggleSection(id){
+  const s = sections.find(x=>x.id===id);
+  const newActive = !s.active;
+  try{
+    await fsUpdateDoc(fsDoc(db,'sections',id), {active:newActive});
+    pushAudit(currentUser.name,'Section Toggled', `${s.name} ${newActive?'enabled':'disabled'}.`);
+  }catch(err){
+    console.error('[DATABASE] toggleSection', err.code, err.message);
+    toast('Could not update section. Check your connection and try again.', 'error');
+  }
+}
+function openSectionModal(id){
+  const sec = id ? sections.find(s=>s.id===id) : null;
+  const oics = users.filter(u=>u.role==='oic');
+  const oicOptions = `<option value="">— Unassigned —</option>` + oics.map(u=>`<option value="${u.id}" ${sec&&sec.oicId===u.id?'selected':''}>${u.name}</option>`).join('');
+  showModal(`
+    <h3>${sec?'Edit Section':'Add Section'}</h3>
+    <div class="msub">4th-year sections can be added the same way — just pick Year Level 4.</div>
+    <div class="field"><label>Section Name</label><input type="text" id="m-name" value="${sec?sec.name:''}" placeholder="e.g. BSIT 4A"></div>
+    <div class="field"><label>Year Level</label><select id="m-year">${[1,2,3,4].map(y=>`<option value="${y}" ${sec&&sec.year===y?'selected':''}>Year ${y}</option>`).join('')}</select></div>
+    <div class="field"><label>Officer in Charge</label><select id="m-oic">${oicOptions}</select></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSection('${id||''}')">Save Section</button>
+    </div>`);
+}
+async function saveSection(id){
+  const name = $('#m-name').value.trim(), year = parseInt($('#m-year').value), oicId = $('#m-oic').value || null;
+  if(!name){ toast('Section name is required.', 'error'); return; }
+  const resolvedOicName = oicId ? oicName(oicId) : null;
+  const saveBtn = document.querySelector('.modal .btn-primary');
+  if(saveBtn){ saveBtn.disabled = true; saveBtn.textContent = 'Saving…'; }
+  try{
+    if(id){
+      const sec = sections.find(s=>s.id===id);
+      const prevOic = sec.oicId;
+      await fsUpdateDoc(fsDoc(db,'sections',id), {name, year, oicId, oicName: resolvedOicName});
+      if(prevOic!==oicId) pushAudit(currentUser.name,'OIC Changed', `${name}: ${oicName(prevOic)} → ${oicName(oicId)}`);
+    } else {
+      await fsAddDoc(fsCollection(db,'sections'), {name, year, oicId, oicName: resolvedOicName, active:true});
+      pushAudit(currentUser.name, 'Section Created', name);
+    }
+    closeModal(); toast('Section saved.', 'success');
+  }catch(err){
+    console.error('[DATABASE] saveSection', err.code, err.message);
+    toast('Could not save section. Check your connection and try again.', 'error');
+    if(saveBtn){ saveBtn.disabled = false; saveBtn.textContent = 'Save Section'; }
+  }
+}
+
+/* ================= ADMIN: USERS ================= */
+function renderAdminUsers(){
+  const rows = users.map(u=>`<tr>
+    <td><b>${u.name}</b></td><td>${u.email||'—'}</td><td style="text-transform:capitalize">${u.role}</td>
+    <td>${u.role==='oic'?sections.filter(s=>s.oicId===u.id||(u.sectionIds||[]).includes(s.id)).map(s=>s.name).join(', ')||'—' : u.role==='student'? sectionName(u.sectionId): '—'}</td>
+    <td>${u.status==='active'?'<span class="pill pill-completed">Active</span>':'<span class="pill pill-cancelled">Disabled</span>'}</td>
+    <td><div class="row gap-8">
+      <button class="btn btn-ghost btn-sm" onclick="openUserModal('${u.id}')">Edit</button>
+      ${u.id!==currentUser.id?`<button class="btn btn-sm ${u.status==='active'?'btn-danger':'btn-amber'}" onclick="toggleUser('${u.id}')">${u.status==='active'?'Disable':'Enable'}</button>`:''}
+    </div></td>
+  </tr>`).join('');
+  return `
+    <div class="row between" style="margin-bottom:16px;">
+      <div class="section-title" style="margin:0;">All Users (${users.length})</div>
+      <button class="btn btn-primary" onclick="openUserModal(null)">+ Add User</button>
+    </div>
+    <div class="card table-scroll"><table>
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Section(s)</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="6"><div class="empty-state"><span class="icon">👥</span>No users yet — add the first one above.</div></td></tr>`}</tbody>
+    </table></div>`;
+}
+async function toggleUser(id){
+  const u = users.find(x=>x.id===id);
+  const newStatus = u.status==='active' ? 'disabled' : 'active';
+  try{
+    await fsUpdateDoc(fsDoc(db,'users',id), {status:newStatus});
+    pushAudit(currentUser.name,'Account Status Changed', `${u.name} → ${newStatus}`);
+  }catch(err){
+    console.error('[DATABASE] toggleUser', err.code, err.message);
+    toast('Could not update user. Check your connection and try again.', 'error');
+  }
+}
+function openUserModal(id){
+  const u = id ? users.find(x=>x.id===id) : null;
+  showModal(`
+    <h3>${u?'Edit User':'Add User'}</h3>
+    <div class="field"><label>Full Name</label><input id="m-uname" value="${u?u.name:''}"></div>
+    <div class="field"><label>Email</label><input id="m-uemail" type="email" value="${u?u.email:''}" ${u?'disabled':''} placeholder="e.g. juan@example.com"></div>
+    ${u?'':`<div class="field"><label>Temporary Password</label><input id="m-upass" type="password" placeholder="At least 6 characters"><div style="font-size:11.5px;color:var(--muted);margin-top:4px;">Share this with the user — they can change it after logging in once that's available.</div></div>`}
+    <div class="field"><label>Role</label><select id="m-urole" onchange="toggleUserSectionField()">
+      <option value="student" ${u&&u.role==='student'?'selected':''}>Student</option>
+      <option value="oic" ${u&&u.role==='oic'?'selected':''}>Officer in Charge</option>
+      <option value="admin" ${u&&u.role==='admin'?'selected':''}>Admin</option>
+    </select></div>
+    <div class="field" id="m-usection-wrap"><label>Section</label><select id="m-usection">${sections.map(s=>`<option value="${s.id}" ${u&&(u.sectionId===s.id||(u.sectionIds||[]).includes(s.id)||s.oicId===u.id)?'selected':''}>${s.name}</option>`).join('')}</select></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveUser('${id||''}')">Save User</button>
+    </div>`);
+  toggleUserSectionField();
+}
+function toggleUserSectionField(){
+  $('#m-usection-wrap').style.display = $('#m-urole').value==='admin' ? 'none':'block';
+}
+async function saveUser(id){
+  const name = $('#m-uname').value.trim();
+  const email = $('#m-uemail').value.trim();
+  const role = $('#m-urole').value;
+  const sectionId = $('#m-usection') ? $('#m-usection').value : null;
+  if(!name || !email){ toast('Name and email are required.', 'error'); return; }
+  if(users.some(u=>u.email && u.email.toLowerCase()===email.toLowerCase() && u.id!==id)){
+    toast('That email is already in use by another account.', 'error'); return;
+  }
+  const saveBtn = document.querySelector('.modal .btn-primary');
+  saveBtn.disabled = true; saveBtn.textContent = 'Saving…';
+  try{
+    if(id){
+      const patch = {name, role};
+      if(role==='oic') patch.sectionIds=[sectionId]; else if(role==='student') patch.sectionId=sectionId;
+      await fsUpdateDoc(fsDoc(db,'users',id), patch);
+      if(role==='oic'){
+        // Keep every section's denormalized oicName in sync with this rename.
+        const affected = sections.filter(s=>s.oicId===id);
+        try{
+          await Promise.all(affected.map(s=>fsUpdateDoc(fsDoc(db,'sections',s.id), {oicName:name})));
+        }catch(cascadeErr){
+          console.error('[DATABASE] oicName cascade failed', cascadeErr);
+        }
+      }
+      pushAudit(currentUser.name,'User Edited', name);
+    } else {
+      const password = $('#m-upass').value;
+      if(!password || password.length<6){ toast('Temporary password must be at least 6 characters.', 'error'); saveBtn.disabled=false; saveBtn.textContent='Save User'; return; }
+      const newUid = await createUserAccountSeparately(email, password);
+      const profile = {name, email, role, status:'active', createdAt:fsServerTimestamp(), updatedAt:fsServerTimestamp()};
+      if(role==='oic') profile.sectionIds=[sectionId]; else if(role==='student') profile.sectionId=sectionId;
+      await fsSetDoc(fsDoc(db,'users',newUid), profile);
+      pushAudit(currentUser.name,'User Created', `${name} (${role})`);
+    }
+    closeModal(); toast('User saved.', 'success');
+  }catch(err){
+    console.error('[AUTH/DATABASE] saveUser', err.code, err.message);
+    const msg = err.code==='auth/email-already-in-use' ? 'That email already has a Firebase account.'
+      : err.code==='auth/weak-password' ? 'Password is too weak — use at least 6 characters.'
+      : 'Could not save user. Check your connection and try again.';
+    toast(msg, 'error');
+    saveBtn.disabled = false; saveBtn.textContent = 'Save User';
+  }
+}
+
+/* ================= HISTORY (shared) ================= */
+function renderHistory(){
+  let list = sessions.filter(s=>s.status!=='ongoing').slice();
+  if(currentUser.role==='oic'){
+    const mySections = myOicSectionIds();
+    list = list.filter(s=>mySections.has(s.sectionId));
+  }
+  if(currentUser.role==='student'){
+    list = list.filter(s=>s.sectionId===currentUser.sectionId);
+  }
+  const f = activeFilters.history;
+  if(f.section) list = list.filter(s=>s.sectionId===f.section);
+  if(f.status) list = list.filter(s=>s.status===f.status);
+  if(f.date) list = list.filter(s=>s.date===f.date);
+  list.sort((a,b)=>b.date.localeCompare(a.date));
+
+  const filterBar = currentUser.role!=='student' ? `
+    <div class="filters-row">
+      <select onchange="activeFilters.history.section=this.value; render();">
+        <option value="">All Sections</option>
+        ${sections.map(s=>`<option value="${s.id}" ${f.section===s.id?'selected':''}>${s.name}</option>`).join('')}
+      </select>
+      <select onchange="activeFilters.history.status=this.value; render();">
+        <option value="">All Statuses</option>
+        ${['completed','late-completed','missed','cancelled'].map(st=>`<option value="${st}" ${f.status===st?'selected':''}>${st.replace('-',' ')}</option>`).join('')}
+      </select>
+      <input type="date" value="${f.date}" onchange="activeFilters.history.date=this.value; render();">
+      <button class="btn btn-ghost btn-sm" onclick="exportHistoryCSV()">⬇ Export CSV</button>
+    </div>` : '';
+
+  const rows = list.length ? list.map(s=>`
+    <tr>
+      <td>${fmtDateFromDate(s.date)}</td>
+      <td><b>${sectionName(s.sectionId)}</b></td>
+      <td>${s.oicName || 'Unassigned'}</td>
+      <td>${s.scheduledStart?fmtTimeFromDate(s.scheduledStart):'—'}</td>
+      <td>${s.actualStart?fmtTimeFromDate(s.actualStart):'—'}</td>
+      <td>${s.actualEnd?fmtTimeFromDate(s.actualEnd):'—'}</td>
+      <td>${s.actualEnd?s.duration+' min':'—'}</td>
+      <td>${statusPill(s.status)}</td>
+    </tr>`).join('') : `<tr><td colspan="8"><div class="empty-state"><span class="icon">📭</span>No GI records match these filters.</div></td></tr>`;
+
+  return `
+    ${filterBar}
+    <div class="card table-scroll"><table>
+      <thead><tr><th>Date</th><th>Section</th><th>OIC</th><th>Scheduled</th><th>Start</th><th>End</th><th>Duration</th><th>Status</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+}
+function exportHistoryCSV(){
+  const rows = [['Date','Section','OIC','Scheduled','Start','End','Duration(min)','Status']];
+  sessions.forEach(s=>rows.push([s.date, sectionName(s.sectionId), s.oicName || 'Unassigned',
+    s.scheduledStart?fmtTimeFromDate(s.scheduledStart):'', s.actualStart?fmtTimeFromDate(s.actualStart):'',
+    s.actualEnd?fmtTimeFromDate(s.actualEnd):'', s.actualEnd?s.duration:'', s.status]));
+  const csv = rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'gims_gi_history.csv'; a.click();
+  pushAudit(currentUser.name, 'Report Exported', 'GI History CSV');
+  toast('CSV exported.', 'success');
+}
+
+/* ================= ADMIN: REPORTS ================= */
+function renderReports(){
+  const perSection = sections.map(sec=>{
+    const recs = sessions.filter(s=>s.sectionId===sec.id && s.status!=='ongoing');
+    const scheduled = recs.length;
+    const completed = recs.filter(r=>['completed','late-completed'].includes(r.status)).length;
+    const missed = recs.filter(r=>r.status==='missed').length;
+    const late = recs.filter(r=>r.status==='late-completed').length;
+    const rate = scheduled ? Math.round((completed/scheduled)*100) : 0;
+    return {sec, scheduled, completed, missed, late, rate};
+  }).sort((a,b)=> b.missed-a.missed || a.rate-b.rate);
+  const worstOffenders = perSection.filter(p=>p.missed>0).slice(0,3);
+  const today = sessions.filter(s=>s.date===todayStr());
+  const dToday = {
+    scheduled: sections.filter(s=>{const sc=scheduleFor(s.id); return sc && sc.active && sc.day===DAY_NAMES[new Date().getDay()];}).length,
+    completed: today.filter(s=>['completed','late-completed'].includes(s.status)).length,
+    missed: today.filter(s=>s.status==='missed').length,
+    cancelled: today.filter(s=>s.status==='cancelled').length,
+    late: today.filter(s=>s.status==='late-completed').length,
+  };
+  return `
+    <div class="section-title">Daily Report — ${fmtDateFromDate(todayStr())}</div>
+    <div class="grid-cards">
+      <div class="card stat-card"><div class="bar" style="background:var(--navy)"></div><div class="label">Scheduled</div><div class="val">${dToday.scheduled}</div></div>
+      <div class="card stat-card"><div class="bar" style="background:var(--green)"></div><div class="label">Completed</div><div class="val" style="color:var(--green)">${dToday.completed}</div></div>
+      <div class="card stat-card"><div class="bar" style="background:var(--red)"></div><div class="label">Late</div><div class="val" style="color:var(--red)">${dToday.late}</div></div>
+      <div class="card stat-card"><div class="bar" style="background:var(--red)"></div><div class="label">Missed</div><div class="val" style="color:var(--red)">${dToday.missed}</div></div>
+      <div class="card stat-card"><div class="bar" style="background:var(--grey)"></div><div class="label">Cancelled</div><div class="val">${dToday.cancelled}</div></div>
+    </div>
+    <div class="section-title">Completion Rate by Section (all-time)</div>
+    ${worstOffenders.length ? `
+    <div class="card panel" style="background:var(--red-bg); margin-bottom:14px;">
+      <div style="font-weight:700; color:var(--red); font-size:13px; margin-bottom:8px;">⚠ Needs Attention — most missed sessions</div>
+      ${worstOffenders.map(p=>`<div style="font-size:13px; margin-bottom:4px;"><b>${p.sec.name}</b> — missed ${p.missed} of ${p.scheduled} sessions (${p.rate}% completion)</div>`).join('')}
+    </div>` : ''}
+    <div class="card panel">
+      ${perSection.map(p=>`
+        <div style="margin-bottom:14px;">
+          <div class="row between" style="margin-bottom:6px; font-size:13px;">
+            <span><b>${p.sec.name}</b> <span style="color:var(--muted)">— ${p.completed}/${p.scheduled} completed, ${p.late} late, ${p.missed} missed</span></span>
+            <b>${p.rate}%</b>
+          </div>
+          <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${p.rate}%; background:${p.rate>=80?'var(--green)':p.rate>=50?'var(--amber)':'var(--red)'}"></div></div>
+        </div>`).join('')}
+    </div>
+    <div class="row" style="justify-content:flex-end;">
+      <button class="btn btn-ghost" onclick="exportHistoryCSV()">⬇ Export Full Report (CSV)</button>
+    </div>`;
+}
+
+/* ================= ADMIN: CALENDAR ================= */
+let calMonthOffset = 0;
+function renderCalendar(){
+  const base = new Date(); base.setMonth(base.getMonth()+calMonthOffset);
+  const year = base.getFullYear(), month = base.getMonth();
+  const first = new Date(year, month, 1);
+  const startDay = first.getDay();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const monthLabel = base.toLocaleDateString('en-US',{month:'long', year:'numeric'});
+  let cells = '';
+  for(let i=0;i<startDay;i++) cells += `<div class="cal-cell empty"></div>`;
+  for(let d=1; d<=daysInMonth; d++){
+    const dateObj = new Date(year, month, d);
+    const dayName = DAY_NAMES[dateObj.getDay()];
+    const matches = schedules.filter(s=>s.active && s.day===dayName);
+    const isToday = dateObj.toDateString()===new Date().toDateString();
+    const dots = matches.slice(0,4).map(()=>`<span style="background:var(--amber)"></span>`).join('');
+    cells += `<div class="cal-cell ${isToday?'today':''}" onclick='showCalDay(${d},${month},${year})'>
+      <b>${d}</b><div class="dots">${dots}</div></div>`;
+  }
+  return `
+    <div class="row between" style="margin-bottom:14px;">
+      <button class="btn btn-ghost btn-sm" onclick="calMonthOffset--; render();">‹ Prev</button>
+      <h3>${monthLabel}</h3>
+      <button class="btn btn-ghost btn-sm" onclick="calMonthOffset++; render();">Next ›</button>
+    </div>
+    <div class="card panel">
+      <div class="calendar-grid" style="margin-bottom:8px;">
+        ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div style="text-align:center;font-size:11px;color:var(--muted);font-weight:700;">${d}</div>`).join('')}
+      </div>
+      <div class="calendar-grid">${cells}</div>
+    </div>
+    <div id="cal-day-detail"></div>`;
+}
+function showCalDay(d, month, year){
+  const dateObj = new Date(year, month, d);
+  const dayName = DAY_NAMES[dateObj.getDay()];
+  const matches = schedules.filter(s=>s.active && s.day===dayName);
+  const dateStr = dateObj.toISOString().slice(0,10);
+  const html = matches.length ? matches.map(sc=>{
+    const sess = sessions.find(s=>s.sectionId===sc.sectionId && s.date===dateStr);
+    const status = sess ? sess.status : (dateObj < new Date(new Date().toDateString()) ? 'missed' : 'upcoming');
+    const sec = sections.find(s=>s.id===sc.sectionId);
+    return `<div class="sched-item"><div><div class="sec">${sec?sec.name:'—'}</div><div class="meta">${scheduleTimeLabel(sc)} • OIC: ${sec?sectionOicName(sec):'—'}</div></div>${statusPill(status)}</div>`;
+  }).join('') : `<div class="empty-state"><span class="icon">🌤️</span>No GI scheduled this day.</div>`;
+  $('#cal-day-detail').innerHTML = `<div class="card panel" style="margin-top:14px;"><div class="section-title">${fmtDateFromDate(dateStr)}</div>${html}</div>`;
+}
+
+/* ================= ADMIN: AUDIT ================= */
+function renderAudit(){
+  const rows = auditLog.slice(0,200).map(a=>`
+    <tr class="audit-row"><td>${new Date(a.timestamp).toLocaleString('en-US',{timeZone:TZ})}</td><td><b>${a.actor}</b></td><td>${a.action}</td><td style="color:var(--muted)">${a.detail}</td></tr>`).join('');
+  return `<div class="card table-scroll"><table>
+    <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Detail</th></tr></thead>
+    <tbody>${rows || `<tr><td colspan="4"><div class="empty-state">No audit entries yet.</div></td></tr>`}</tbody>
+  </table></div>`;
+}
+
+/* ================= ADMIN: SETTINGS ================= */
+let settingsTab = 'general';
+function renderAdminMore(){
+  const items = [
+    {id:'admin-history', ic:DASH_ICONS.history, label:'GI History', sub:'Full record of past sessions'},
+    {id:'admin-calendar', ic:DASH_ICONS.scheduled, label:'Calendar', sub:'All scheduled GI sessions at a glance'},
+    {id:'admin-audit', ic:DASH_ICONS.audit, label:'Audit Log', sub:'Every important action, tracked'},
+    {id:'admin-settings', ic:DASH_ICONS.settings, label:'Settings', sub:'Users, reminders, grace period, defaults'},
+  ];
+  return `<div class="card" style="padding:6px; max-width:520px; margin:0 auto;">${items.map(i=>`
+    <div class="more-item" onclick="navigate('${i.id}')">
+      <span class="more-item-ic">${i.ic}</span>
+      <div><div class="more-item-label">${i.label}</div><div class="more-item-sub">${i.sub}</div></div>
+      <span class="more-item-chevron">›</span>
+    </div>`).join('<div style="border-top:1px solid var(--line);"></div>')}
+  </div>
+  <div style="max-width:520px; margin:18px auto 0; text-align:center; font-size:11.5px; color:var(--muted);">GIMS — Ground Improvement Management System</div>`;
+}
+function switchSettingsTab(tab){ settingsTab = tab; render(); }
+function renderSettings(){
+  const tabs = `<div class="row gap-8" style="margin-bottom:18px;">
+    <button class="btn ${settingsTab==='general'?'btn-primary':'btn-ghost'} btn-sm" onclick="switchSettingsTab('general')">General</button>
+    <button class="btn ${settingsTab==='users'?'btn-primary':'btn-ghost'} btn-sm" onclick="switchSettingsTab('users')">Users</button>
+  </div>`;
+  if(settingsTab==='users'){
+    return tabs + renderAdminUsers();
+  }
+  return tabs + `<div class="card panel" style="max-width:460px;">
+    <div class="section-title">GI Reminder & Grace Period</div>
+    <div class="field"><label>Reminder before GI starts (minutes)</label>
+      <select id="s-reminder" onchange="settings.reminderMinutes=parseInt(this.value); pushAudit(currentUser.name,'Settings Changed','Reminder window → '+this.value+' min'); toast('Saved.','success');">
+        ${[5,10,15,30].map(v=>`<option value="${v}" ${settings.reminderMinutes===v?'selected':''}>${v} minutes</option>`).join('')}
+      </select>
+    </div>
+    <div class="field"><label>Grace period before marking Missed (minutes)</label>
+      <input type="number" id="s-grace" value="${settings.gracePeriodMinutes}" min="5" onchange="settings.gracePeriodMinutes=parseInt(this.value)||30; pushAudit(currentUser.name,'Settings Changed','Grace period → '+this.value+' min'); toast('Saved.','success');">
+    </div>
+    <div class="field"><label>Default GI duration (minutes)</label>
+      <input type="number" id="s-duration" value="${settings.defaultDurationMinutes}" min="5" onchange="settings.defaultDurationMinutes=parseInt(this.value)||30; pushAudit(currentUser.name,'Settings Changed','Default duration → '+this.value+' min'); toast('Saved.','success');">
+    </div>
+    <div class="field">
+      <label>Browser Notification Permission</label>
+      <button class="btn btn-ghost btn-block" onclick="Notification.requestPermission().then(function(p){toast('Permission: '+p, p==='granted'?'success':'error');})">Request / Check Permission</button>
+    </div>
+    <div class="field" style="margin-top:8px;">
+      <button class="btn btn-danger btn-block" onclick="logout()">Log Out</button>
+    </div>
+  </div>`;
+}
+
+/* ================= OIC ================= */
+function myOicSectionIds(){
+  const ids = new Set(currentUser.sectionIds||[]);
+  sections.forEach(s=>{ if(s.oicId===currentUser.id) ids.add(s.id); });
+  return ids;
+}
+function myOicSections(){ const ids = myOicSectionIds(); return sections.filter(s=>ids.has(s.id)); }
+function renderOicHome(){
+  const mine = myOicSections();
+  if(!mine.length) return pageHero('No section is assigned to you yet.') +
+    `<div class="card panel"><div class="empty-state"><span class="icon">🗂️</span>No section is currently assigned to you.</div></div>`;
+  const rows = mine.map(sec=>({sec, live:liveStatus(sec)}));
+  const needNow = rows.filter(r=>['ready','ongoing','late'].includes(r.live.status)).length;
+  const sub = needNow
+    ? `${needNow} section${needNow===1?'':'s'} ${needNow===1?'needs':'need'} your attention right now.`
+    : `You're the Officer in Charge of ${mine.length} section${mine.length===1?'':'s'}.`;
+  const cards = rows.map(({sec,live})=>{
+    const day = live.sched ? live.sched.day : '—';
+    const time = live.sched ? scheduleTimeLabel(live.sched) : 'Not set yet';
+    const length = live.sched ? `${live.sched.duration} min` : '—';
+    return `<div class="card sec-card" onclick="navigate('oic-gi')">
+      <div class="row between gap-12">
+        <div><div class="sec-name">${sec.name}</div><div class="sec-sub">Year ${sec.year}</div></div>
+        ${statusPill(live.status)}
+      </div>
+      <div class="sec-meta"><div><span>Day</span><b>${day}</b></div><div><span>Time</span><b>${time}</b></div><div><span>Length</span><b>${length}</b></div></div>
+      <div class="sec-link">Open GI timer →</div>
+    </div>`;
+  }).join('');
+  return pageHero(sub) + `<div class="sec-grid">${cards}</div>`;
+}
+
+function renderOicSchedule(){
+  const mine = myOicSections();
+  return mine.map(sec=>{
+    const sc = scheduleFor(sec.id);
+    if(!sc) return `<div class="card panel"><div class="section-title">${sec.name}</div><div class="empty-state">No schedule has been set for this section yet.</div></div>`;
+    return `<div class="card panel"><div class="section-title">${sec.name}</div>
+      <div class="row gap-16 wrap">
+        <div><b>${sc.day}</b></div><div>${scheduleTimeLabel(sc)}</div><div>${sc.duration} minutes</div>
+        <div>${sc.active?'<span class="pill pill-completed">Active</span>':'<span class="pill pill-cancelled">Disabled</span>'}</div>
+      </div>
+      ${sc.note?`<div style="margin-top:8px; font-size:12.5px; color:var(--muted);">Note: ${sc.note}</div>`:''}
+    </div>`;
+  }).join('') || `<div class="empty-state">No schedule found.</div>`;
+}
+function renderOicGi(){
+  const mine = myOicSections();
+  if(!mine.length) return `<div class="empty-state">No section assigned.</div>`;
+  return mine.map(sec=>{
+    const live = liveStatus(sec);
+    if(live.status==='ongoing'){
+      const remaining = Math.max(0, live.session.actualStart + live.session.duration*60000 - Date.now());
+      const totalMs = live.session.duration*60000;
+      const pct = 1 - remaining/totalMs;
+      const R = 100, C = 2*Math.PI*R;
+      const mm = String(Math.floor(remaining/60000)).padStart(2,'0');
+      const ss = String(Math.floor((remaining%60000)/1000)).padStart(2,'0');
+      return `<div class="card panel gi-hero">
+        <div class="section-title">${sec.name} — In Progress</div>
+        <div class="gi-ring-wrap">
+          <svg viewBox="0 0 220 220">
+            <circle class="ring-bg" cx="110" cy="110" r="${R}"></circle>
+            <circle class="ring-fg" cx="110" cy="110" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"></circle>
+          </svg>
+          <div class="gi-ring-center"><div class="time mono">${mm}:${ss}</div><div class="lbl">remaining</div></div>
+        </div>
+        <div style="color:var(--muted); font-size:13px; margin-bottom:18px;">Started at <b>${fmtTimeFromDate(live.session.actualStart)}</b></div>
+        <button class="btn btn-danger" onclick="confirmEndGi('${live.session.id}')">End GI Early</button>
+      </div>`;
+    }
+    if(live.status==='completed'){
+      return `<div class="card panel gi-hero">
+        <div style="font-size:40px; margin-bottom:10px;">✅</div>
+        <h2>GI Completed</h2>
+        <div class="section-title" style="margin-top:16px;">${sec.name}</div>
+        <div class="row gap-16 wrap" style="justify-content:center; margin:14px 0;">
+          <div><div style="font-size:11px;color:var(--muted);">START</div><b>${fmtTimeFromDate(live.session.actualStart)}</b></div>
+          <div><div style="font-size:11px;color:var(--muted);">END</div><b>${fmtTimeFromDate(live.session.actualEnd)}</b></div>
+          <div><div style="font-size:11px;color:var(--muted);">DURATION</div><b>${live.session.duration} min</b></div>
+        </div>
+        <div style="color:var(--muted); font-size:13px;">OIC: ${sectionOicName(sec)}</div>
+      </div>`;
+    }
+    if(live.status==='missed' || live.status==='missed-pending'){
+      return `<div class="card panel gi-hero">
+        <div style="font-size:40px;">⚠️</div><h2>GI Marked Missed</h2>
+        <div style="color:var(--muted); margin:10px 0 16px;">Scheduled at ${live.startMs?fmtTimeFromDate(live.startMs):'—'} — grace period has elapsed.</div>
+        <button class="btn btn-amber" onclick="startGi('${sec.id}', true)">Start Anyway (Admin Override)</button>
+      </div>`;
+    }
+    if(live.status==='inactive'){
+      return `<div class="card panel gi-hero">
+        <div style="font-size:40px;">🗓️</div><h2>No Schedule Yet</h2>
+        <div style="color:var(--muted); font-size:13px; margin-top:10px;">This section doesn't have an active GI schedule. Contact your administrator.</div>
+      </div>`;
+    }
+    if(live.status==='late'){
+      return `<div class="card panel gi-hero">
+        <div style="font-size:40px;">⏰</div><h2>GI Not Started — Late</h2>
+        <div class="row gap-16 wrap" style="justify-content:center; margin:14px 0;">
+          <div><div style="font-size:11px;color:var(--muted);">SCHEDULED</div><b>${fmtTimeFromDate(live.startMs)}</b></div>
+          <div><div style="font-size:11px;color:var(--muted);">CURRENT</div><b>${fmtTimeFromDate(Date.now())}</b></div>
+          <div><div style="font-size:11px;color:var(--muted);">DELAY</div><b>${live.delayMin} min</b></div>
+        </div>
+        <button class="big-start-btn" onclick="confirmStartGi('${sec.id}')">⏱️ START GROUND IMPROVEMENT<small>You are ${live.delayMin} min late — this will be recorded</small></button>
+      </div>`;
+    }
+    // upcoming / ready
+    return `<div class="card panel gi-hero">
+      <div class="section-title">${sec.name}</div>
+      <p style="color:var(--muted); font-size:13px; margin:6px 0 22px;">${live.status==='ready' ? 'Your Ground Improvement window is open.' : (live.sched ? `Next GI: ${live.sched.day} — ${scheduleTimeLabel(live.sched)}` : 'No upcoming GI scheduled.')}</p>
+      <button class="big-start-btn" ${live.status!=='ready'?'disabled':''} onclick="confirmStartGi('${sec.id}')">⏱️ START GROUND IMPROVEMENT<small>${live.status==='ready' ? '30-minute session with automatic timer' : 'Button unlocks at scheduled time'}</small></button>
+    </div>`;
+  }).join('');
+}
+function confirmStartGi(sectionId){
+  showModal(`
+    <h3>Start Ground Improvement?</h3>
+    <div class="msub">This will record the exact start time and begin the countdown for ${sectionName(sectionId)}.</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-amber" onclick="startGi('${sectionId}'); closeModal();">Start GI</button>
+    </div>`);
+}
+function confirmEndGi(sessionId){
+  showModal(`
+    <h3>End GI Early?</h3>
+    <div class="msub">This session hasn't reached its full duration yet. Ending early will still record it as completed now.</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="endGiEarly('${sessionId}'); closeModal();">End Now</button>
+    </div>`);
+}
+async function startGi(sectionId, override){
+  const today = todayStr();
+  if(sessions.some(s=>s.sectionId===sectionId && s.date===today && ['ongoing','completed','late-completed'].includes(s.status))){
+    toast('A GI session already exists for this section today.', 'error'); return;
+  }
+  const sched = scheduleFor(sectionId);
+  const sec = sections.find(s=>s.id===sectionId);
+  if(!sched || !sec){
+    toast('This section has no active schedule — cannot start GI.', 'error'); return;
+  }
+  const scheduledMs = scheduledStartToday(sched);
+  const session = {
+    scheduleId: sched.id, sectionId, oicId: sec.oicId, oicName: sec.oicName, date: today,
+    scheduledStart: scheduledMs, actualStart: Date.now(), actualEnd: null,
+    duration: sched.duration, status:'ongoing', startedBy: currentUser.id
+  };
+  // Remove a stale 'missed' placeholder for today if overriding — sessions are
+  // now a real Firestore doc per (section, date), so this is a delete, not a
+  // local array filter.
+  const stalePlaceholder = sessions.find(s=>s.sectionId===sectionId && s.date===today && s.status==='missed');
+  try{
+    if(stalePlaceholder) await fsDeleteDoc(fsDoc(db,'sessions',stalePlaceholder.id));
+    await fsSetDoc(fsDoc(db,'sessions',`${sectionId}_${today}`), session);
+  }catch(err){
+    console.error('[DATABASE] startGi', err.code, err.message);
+    toast('Could not start GI — check your connection and try again.', 'error');
+    return;
+  }
+  pushAudit(currentUser.name, 'GI Started', `${sec.name} at ${fmtTimeFromDate(session.actualStart)}${override?' (override, previously missed)':''}`);
+  pushNotif('admin', 'GI Started', `${sec.name} has started their Ground Improvement session.`, 'info');
+  toast('GI started! 30-minute countdown running.', 'success');
+}
+async function endGiEarly(sessionId){
+  const s = sessions.find(x=>x.id===sessionId);
+  if(!s) return;
+  const actualEnd = Date.now();
+  const duration = Math.max(1, Math.round((actualEnd - s.actualStart)/60000));
+  try{
+    await fsUpdateDoc(fsDoc(db,'sessions',sessionId), {actualEnd, duration, status:'completed'});
+  }catch(err){
+    console.error('[DATABASE] endGiEarly', err.code, err.message);
+    toast('Could not end GI — check your connection and try again.', 'error');
+    return;
+  }
+  pushAudit(currentUser.name,'GI Ended Early', `${sectionName(s.sectionId)} ended manually after ${duration} min.`);
+  toast('GI ended and recorded.', 'success');
+}
+
+/* ================= STUDENT ================= */
+function renderStudentHome(){
+  const sec = sections.find(s=>s.id===currentUser.sectionId);
+  if(!sec) return pageHero('No section is assigned to your account yet.') +
+    `<div class="card panel"><div class="empty-state"><span class="icon">🗂️</span>No section assigned.</div></div>`;
+  const live = liveStatus(sec);
+  const day = live.sched ? live.sched.day : '—';
+  const time = live.sched ? scheduleTimeLabel(live.sched) : 'Not set yet';
+  const banner = live.status==='ongoing'
+    ? `<div class="banner banner-ongoing">${DASH_ICONS.ongoing}Ground Improvement is currently ongoing.</div>`
+    : live.status==='completed'
+    ? `<div class="banner banner-done">${DASH_ICONS.completed}Today's GI has been completed.</div>` : '';
+  return pageHero(`Here's how today looks for ${sec.name}.`) + `
+  <div class="two-col">
+    <div class="card panel">
+      <div class="row between gap-12"><div><div class="sec-name">${sec.name}</div><div class="sec-sub">Your section</div></div>${statusPill(live.status)}</div>
+      <div class="sec-meta"><div><span>OIC</span><b>${sectionOicName(sec)}</b></div><div><span>Time</span><b>${time}</b></div><div><span>Day</span><b>${day}</b></div></div>
+      ${banner}
+    </div>
+    <div class="card panel"><div class="section-title">Notifications</div>${notifRecentList(currentUser.id)}</div>
+  </div>`;
+}
+
+function renderStudentSchedule(){
+  const sec = sections.find(s=>s.id===currentUser.sectionId);
+  if(!sec) return `<div class="empty-state">No section assigned.</div>`;
+  const sc = scheduleFor(sec.id);
+  if(!sc) return `<div class="card panel"><div class="section-title">${sec.name}</div><div class="empty-state">No schedule has been set for this section yet.</div></div>`;
+  return `<div class="card panel"><div class="section-title">${sec.name}</div>
+    <div class="row gap-16 wrap"><div><b>${sc.day}</b></div><div>${scheduleTimeLabel(sc)}</div><div>${sc.duration} minutes</div></div>
+    ${sc.note?`<div style="margin-top:8px; font-size:12.5px; color:var(--muted);">Note: ${sc.note}</div>`:''}
+  </div>`;
+}
+
+/* ================= PROFILE ================= */
+function renderProfile(){
+  const u = currentUser;
+  return `<div class="card panel" style="max-width:420px;">
+    <div class="row gap-16" style="margin-bottom:18px;">
+      <div class="av" style="width:56px;height:56px;border-radius:50%;background:var(--brand-grad);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;">${initials(u.name)}</div>
+      <div><h3>${u.name}</h3><div style="color:var(--muted); font-size:12.5px; text-transform:capitalize;">${u.role}</div></div>
+    </div>
+    <div class="field"><label>Email</label><input value="${u.email||''}" disabled></div>
+    ${u.role==='student'?`<div class="field"><label>Section</label><input value="${sectionName(u.sectionId)}" disabled></div>`:''}
+    ${u.role==='oic'?`<div class="field"><label>Assigned Section(s)</label><input value="${myOicSections().map(s=>s.name).join(', ')||'None yet'}" disabled></div>`:''}
+    ${u.role!=='student'?`<button class="btn btn-ghost btn-block" style="margin-bottom:8px;" onclick="Notification.requestPermission().then(function(p){toast('Notifications: '+p, p==='granted'?'success':'error');})">Enable Reminder Notifications</button>`:''}
+    <button class="btn btn-ghost btn-block" onclick="logout()">Log Out</button>
+  </div>`;
+}
+
+/* ================= MODAL / NOTIF / SEARCH ================= */
+function showModal(html){ $('#modal-root').innerHTML = `<div class="modal-bg" onclick="if(event.target===this) closeModal()"><div class="modal">${html}</div></div>`; }
+function closeModal(){ $('#modal-root').innerHTML=''; }
+function toggleNotif(){
+  const panel = $('#notif-panel');
+  if(!panel.classList.contains('hidden')){ panel.classList.add('hidden'); return; }
+  const scope = currentUser.role==='admin' ? 'admin' : currentUser.id;
+  notifications.filter(n=>n.userId===scope).forEach(n=>n.read=true);
+  panel.innerHTML = notifRecentList(scope);
+  panel.classList.remove('hidden');
+  renderNotifDot();
+}
+document.addEventListener('click', (e)=>{
+  const panel = $('#notif-panel');
+  if(panel && !panel.classList.contains('hidden') && !panel.contains(e.target) && !e.target.closest('.icon-btn')) panel.classList.add('hidden');
+});
+function renderNotifDot(){
+  if(!currentUser) return;
+  const scope = currentUser.role==='admin' ? 'admin' : currentUser.id;
+  const unread = notifications.some(n=>n.userId===scope && !n.read);
+  const dot = $('#notif-dot');
+  if(dot) dot.style.display = unread ? 'block':'none';
+}
+/* ---------------------------- THEME + UI HELPERS (v2) ---------------------------- */
+const ICON_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const ICON_EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 19c-6.4 0-10-7-10-7a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A9.7 9.7 0 0 1 12 4c6.4 0 10 7 10 7a18.6 18.6 0 0 1-2.2 3.2M1 1l22 22"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/></svg>';
+const THEME_ICONS = '<svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+function getTheme(){ return document.documentElement.getAttribute('data-theme')==='dark' ? 'dark' : 'light'; }
+function applyTheme(t, persist){
+  document.documentElement.setAttribute('data-theme', t);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', t==='dark' ? '#080B14' : '#F4F5FA');
+  if(persist){ try{ localStorage.setItem('gims-theme', t); }catch(e){} }
+}
+function toggleTheme(){ applyTheme(getTheme()==='dark' ? 'light' : 'dark', true); }
+// Follow the phone/computer's own dark-mode setting until the user picks a theme themselves.
+(function(){
+  try{
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = e=>{
+      let saved = null; try{ saved = localStorage.getItem('gims-theme'); }catch(_){}
+      if(!saved) applyTheme(e.matches ? 'dark' : 'light', false);
+    };
+    if(mq.addEventListener) mq.addEventListener('change', onChange); else if(mq.addListener) mq.addListener(onChange);
+  }catch(e){}
+})();
+
+function greetingWord(){
+  const h = parseInt(new Intl.DateTimeFormat('en-US',{hour:'numeric', hour12:false, timeZone:TZ}).format(new Date()), 10) % 24;
+  return h<12 ? 'Good morning' : h<18 ? 'Good afternoon' : 'Good evening';
+}
+function pageHero(sub){
+  let first = (currentUser && currentUser.name ? currentUser.name : 'there').split(' ')[0];
+  if(currentUser && currentUser.role==='admin' && /^system$/i.test(first)) first = 'Admin';
+  const d = new Date().toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', timeZone:TZ});
+  return `<div class="hero"><div><h1>${greetingWord()}, ${first}</h1><p>${sub}</p></div><div class="hero-date">${d}</div></div>`;
+}
+
+// On phones, tables turn into cards (CSS). The cards need each cell's column
+// name, so copy it from the <thead> onto every <td> whenever the view changes.
+function labelTables(){
+  document.querySelectorAll('#view-root .table-scroll table').forEach(t=>{
+    const heads = Array.from(t.querySelectorAll('thead th')).map(th=>th.textContent.trim());
+    t.querySelectorAll('tbody tr').forEach(tr=>{
+      Array.from(tr.children).forEach((td,i)=>{
+        if(td.hasAttribute('colspan') || heads[i]===undefined) return;
+        if(td.getAttribute('data-label')!==heads[i]) td.setAttribute('data-label', heads[i]);
+      });
+    });
+  });
+}
+(function(){
+  const root = document.getElementById('view-root');
+  if(root) new MutationObserver(labelTables).observe(root, {childList:true, subtree:true});
+})();
+
+// Esc closes the modal / notification panel
+document.addEventListener('keydown', (e)=>{
+  if(e.key!=='Escape') return;
+  if($('#modal-root').innerHTML) closeModal();
+  const p = $('#notif-panel'); if(p && !p.classList.contains('hidden')) p.classList.add('hidden');
+});
+
+// PWA: lets Android/Chrome offer "Install app" (needs sw.js + manifest.webmanifest next to index.html)
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
+
+/* ---------------------------- INIT ---------------------------- */
+window.addEventListener('keydown', (e)=>{ if(e.key==='Enter' && document.activeElement && document.activeElement.id==='login-password') handleLogin(); });
+</script>
+</body>
+</html>
