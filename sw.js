@@ -4,7 +4,7 @@
    Strategy is NETWORK-FIRST, so after every Vercel deploy people get the new
    version immediately, never a stale cached one. Requests to other origins
    (Firebase, Google Fonts) are never touched. */
-const CACHE = 'gims-v2';
+const CACHE = 'gims-v3';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

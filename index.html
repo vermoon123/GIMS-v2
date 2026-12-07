@@ -14,7 +14,7 @@
   if(!t){ t=(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
   document.documentElement.setAttribute('data-theme', t);
   var m=document.querySelector('meta[name="theme-color"]');
-  if(m) m.setAttribute('content', t==='dark' ? '#080B14' : '#F4F5FA');
+  if(m) m.setAttribute('content', t==='dark' ? '#0A1022' : '#F4F5FA');
 })();
 </script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -44,8 +44,8 @@
   /* text */
   --text:#0F172A; --muted:#64708A; --faint:#98A2B8;
   /* brand (indigo → violet, picked to match the Infotech logo) */
-  --brand:#4F46E5; --brand-2:#4338CA; --brand-link:#4338CA; --brand-soft:#EEEFFF;
-  --brand-grad:linear-gradient(135deg,#6366F1 0%,#7C3AED 55%,#C026D3 100%);
+  --brand:#7C3AED; --brand-2:#6D28D9; --brand-link:#6D28D9; --brand-soft:#F3EEFF;
+  --brand-grad:linear-gradient(135deg,#6D28D9 0%,#8B5CF6 52%,#C026D3 100%);
   /* status colors: text/tint pairs + solid versions for toasts */
   --amber:#F59E0B; --amber-dark:#B45309; --amber-bg:#FFF4DB;
   --orange:#C2410C; --orange-bg:#FFEBD9;
@@ -61,14 +61,15 @@
   --shadow:0 1px 2px rgba(15,23,42,.04), 0 6px 18px rgba(15,23,42,.06);
   --shadow-lg:0 14px 44px rgba(15,23,42,.20);
   --toast-bg:#0F172A;
+  --ch-sched:#6366F1; --ch-done:#16A34A; --ch-miss:#DC2626; --ch-up:#3B82F6; --ch-ong:#F59E0B;
   --safe-b:env(safe-area-inset-bottom, 0px);
 }
 [data-theme="dark"]{
   color-scheme:dark;
-  --bg:#080B14; --panel:#111624; --panel-2:#161C2D;
-  --line:#232B40; --line-soft:#1B2234;
-  --text:#EAEEF8; --muted:#94A0B8; --faint:#667089;
-  --brand:#6366F1; --brand-2:#7C7FF7; --brand-link:#A5B4FC; --brand-soft:rgba(99,102,241,.18);
+  --bg:#0A1022; --panel:#111A33; --panel-2:#16213F;
+  --line:#243256; --line-soft:#1B2745;
+  --text:#EAEFFB; --muted:#9AA8C7; --faint:#6B7BA0;
+  --brand:#7C3AED; --brand-2:#8B5CF6; --brand-link:#C4B5FD; --brand-soft:rgba(139,92,246,.2);
   --amber:#FBBF24; --amber-dark:#FBBF24; --amber-bg:rgba(251,191,36,.14);
   --orange:#FB923C; --orange-bg:rgba(251,146,60,.14);
   --green:#4ADE80; --green-bg:rgba(74,222,128,.13);
@@ -77,13 +78,15 @@
   --grey:#9AA5BC; --grey-bg:rgba(148,160,184,.14);
   --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.28);
   --shadow-lg:0 16px 50px rgba(0,0,0,.55);
-  --toast-bg:#1D2540;
+  --toast-bg:#1B2547;
+  --ch-sched:#A5B4FC; --ch-done:#4ADE80; --ch-miss:#FB7185; --ch-up:#60A5FA; --ch-ong:#FBBF24;
 }
 
 /* ---------- base ---------- */
 *{box-sizing:border-box; margin:0; padding:0;}
 html{-webkit-text-size-adjust:100%;}
-html,body{height:100%; overflow-x:hidden;}
+html{overflow-x:hidden;}
+body{overflow-x:clip;}
 body{
   font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   font-size:14.5px; line-height:1.5;
@@ -125,8 +128,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--brand);}
 .btn:active{transform:scale(.97);}
 .btn-primary{background:var(--brand); color:#fff;}
 .btn-primary:hover{background:var(--brand-2);}
-.btn-amber{background:var(--brand-grad); color:#fff; box-shadow:0 6px 18px rgba(99,102,241,.32);}
-.btn-amber:hover{filter:brightness(1.07); box-shadow:0 8px 22px rgba(99,102,241,.4);}
+.btn-amber{background:var(--brand-grad); color:#fff; box-shadow:0 6px 18px rgba(124,58,237,.32);}
+.btn-amber:hover{filter:brightness(1.07); box-shadow:0 8px 22px rgba(124,58,237,.4);}
 .btn-ghost{background:transparent; color:var(--text); border-color:var(--line);}
 .btn-ghost:hover{border-color:var(--brand); color:var(--brand-link); background:var(--brand-soft);}
 .btn-danger{background:var(--red-bg); color:var(--red);}
@@ -255,31 +258,134 @@ tr:last-child td{border-bottom:none;}
 }
 @keyframes spin{to{transform:rotate(360deg);}}
 
-.auth{min-height:100vh; display:flex; background:var(--bg); position:relative;}
-.auth-hero{
-  flex:1.05; position:relative; overflow:hidden; color:#fff; padding:44px 56px;
-  display:flex; flex-direction:column; justify-content:space-between; gap:32px; background:var(--brand-grad);
+.auth{
+  min-height:100vh; display:flex; position:relative; overflow:hidden; isolation:isolate;
+  background:
+    radial-gradient(900px 620px at 10% 6%, rgba(236,72,153,.42), transparent 62%),
+    radial-gradient(820px 600px at 94% 16%, rgba(99,102,241,.50), transparent 62%),
+    radial-gradient(980px 720px at 68% 108%, rgba(192,38,211,.46), transparent 64%),
+    linear-gradient(135deg,#2A0F5C 0%,#4C1D95 28%,#6D28D9 56%,#9333EA 80%,#B02BC8 100%);
 }
-.auth-hero::before,.auth-hero::after{content:''; position:absolute; border-radius:50%; pointer-events:none;}
-.auth-hero::before{width:560px; height:560px; right:-200px; top:-180px; background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.26), rgba(255,255,255,0) 66%);}
-.auth-hero::after{width:460px; height:460px; left:-160px; bottom:-170px; background:radial-gradient(circle at 60% 40%, rgba(255,255,255,.16), rgba(255,255,255,0) 66%);}
-.auth-hero>*{position:relative; z-index:1;}
-.auth-brand{display:flex; align-items:center; gap:13px;}
-.auth-brand .mark{width:48px; height:48px; border-radius:14px; box-shadow:0 6px 18px rgba(0,0,0,.28);}
-.auth-brand b{font-family:'Plus Jakarta Sans',sans-serif; font-size:19px; display:block; letter-spacing:-.02em;}
-.auth-brand small{font-size:12px; opacity:.82;}
-.auth-quote{border-top:1px solid rgba(255,255,255,.3); border-bottom:1px solid rgba(255,255,255,.3); padding:28px 0; max-width:520px;}
-.auth-quote blockquote{font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:30px; line-height:1.32; letter-spacing:-.01em;}
-.auth-quote figcaption{margin-top:14px; font-size:12px; letter-spacing:.14em; text-transform:uppercase; opacity:.8;}
-.auth-lead{max-width:430px;}
-.auth-lead h2{font-size:30px; margin-bottom:10px;}
-.auth-lead p{opacity:.85; font-size:15px; line-height:1.6;}
-.auth-foot{font-size:12px; opacity:.72;}
+[data-theme="dark"] .auth{
+  background:
+    radial-gradient(900px 620px at 10% 6%, rgba(219,39,119,.30), transparent 62%),
+    radial-gradient(820px 600px at 94% 16%, rgba(79,70,229,.42), transparent 62%),
+    radial-gradient(980px 720px at 68% 108%, rgba(147,51,234,.36), transparent 64%),
+    linear-gradient(135deg,#080519 0%,#1B0A44 30%,#2E1065 58%,#47166F 82%,#5E1A78 100%);
+}
+/* subtle dot pattern for depth */
+.auth::before{
+  content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:.75;
+  background-image:radial-gradient(rgba(255,255,255,.16) 1px, transparent 1.5px); background-size:28px 28px;
+  -webkit-mask-image:radial-gradient(ellipse 70% 80% at 28% 42%, #000 0%, transparent 72%);
+  mask-image:radial-gradient(ellipse 70% 80% at 28% 42%, #000 0%, transparent 72%);
+}
+/* floating geometric shapes */
+.auth-shapes{position:absolute; inset:0; z-index:-1; pointer-events:none; overflow:hidden;}
+.auth-shapes span{
+  position:absolute; display:block; border:1.5px solid rgba(255,255,255,.24);
+  background:linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,.02));
+  box-shadow:0 0 40px rgba(217,70,239,.25), inset 0 0 22px rgba(255,255,255,.06);
+  animation:floaty 16s ease-in-out infinite alternate;
+}
+.auth-shapes .s1{width:150px; height:150px; border-radius:40px; left:5%; top:60%; --r:18deg;}
+.auth-shapes .s2{width:86px; height:86px; border-radius:50%; left:40%; top:10%; --r:0deg; animation-duration:12s;}
+.auth-shapes .s3{width:230px; height:230px; border-radius:50%; right:-70px; bottom:6%; --r:0deg; animation-duration:20s; border-width:1px;}
+.auth-shapes .s4{width:66px; height:66px; border-radius:20px; right:36%; top:70%; --r:-24deg; animation-duration:14s;}
+.auth-shapes .s5{width:130px; height:130px; border-radius:50%; left:-46px; top:24%; --r:0deg; border-style:dashed; animation-duration:22s;}
+.auth-shapes .s6{width:44px; height:44px; border-radius:14px; left:30%; top:84%; --r:32deg; animation-duration:11s;}
+@keyframes floaty{
+  from{transform:translateY(0) rotate(var(--r,0deg));}
+  to{transform:translateY(-28px) rotate(calc(var(--r,0deg) + 9deg));}
+}
+@keyframes rise{from{opacity:0; transform:translateY(26px) scale(.98);}to{opacity:1; transform:none;}}
+@keyframes fadeUp{from{opacity:0; transform:translateY(14px);}to{opacity:1; transform:none;}}
+@keyframes shake{0%,100%{transform:translateX(0);}20%,60%{transform:translateX(-5px);}40%,80%{transform:translateX(5px);}}
+
+.auth-hero{
+  flex:1.1; position:relative; color:#fff; padding:56px 64px;
+  display:flex; flex-direction:column; justify-content:space-between; gap:32px;
+}
+.auth-hero>*{animation:fadeUp .8s cubic-bezier(.2,.8,.2,1) both;}
+.auth-hero>*:nth-child(2){animation-delay:.12s;}
+.auth-hero>*:nth-child(3){animation-delay:.24s;}
+.auth-brand{display:flex; align-items:center; gap:15px;}
+.auth-brand .mark{
+  width:58px; height:58px; border-radius:18px;
+  box-shadow:0 0 0 3px rgba(255,255,255,.25), 0 0 0 7px rgba(255,255,255,.08), 0 12px 36px rgba(0,0,0,.4), 0 0 40px rgba(217,70,239,.45);
+}
+.auth-brand b{font-family:'Plus Jakarta Sans',sans-serif; font-size:26px; display:block; letter-spacing:-.03em; line-height:1.1;}
+.auth-brand small{font-size:13px; opacity:.86; letter-spacing:.01em;}
+.auth-quote{border-top:1px solid rgba(255,255,255,.32); border-bottom:1px solid rgba(255,255,255,.32); padding:30px 0; max-width:540px;}
+.auth-quote blockquote{font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:32px; line-height:1.32; letter-spacing:-.01em; text-shadow:0 2px 24px rgba(30,5,70,.35);}
+.auth-quote figcaption{margin-top:16px; font-size:12px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; opacity:.85;}
+.auth-lead{max-width:450px;}
+.auth-lead h2{font-size:32px; margin-bottom:12px; letter-spacing:-.03em;}
+.auth-lead p{opacity:.88; font-size:15.5px; line-height:1.65;}
+.auth-foot{font-size:12px; opacity:.74; letter-spacing:.02em;}
 .auth-panel{flex:1; display:flex; align-items:center; justify-content:center; padding:36px 24px; position:relative;}
-.auth-card{width:100%; max-width:410px;}
-.auth-card h1{font-size:28px;}
-.auth-card .lead{color:var(--muted); margin:7px 0 26px;}
-.auth-theme{position:absolute; top:18px; right:18px; z-index:5;}
+
+/* glass login card */
+.auth-card{
+  width:100%; max-width:424px; padding:36px 32px; border-radius:30px;
+  background:rgba(255,255,255,.88);
+  -webkit-backdrop-filter:blur(24px) saturate(1.5); backdrop-filter:blur(24px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.6);
+  box-shadow:0 32px 90px rgba(24,6,70,.5), inset 0 1px 0 rgba(255,255,255,.75);
+  animation:rise .75s cubic-bezier(.2,.8,.2,1) both;
+}
+[data-theme="dark"] .auth-card{
+  background:rgba(14,19,42,.76); border-color:rgba(255,255,255,.13);
+  box-shadow:0 32px 90px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.auth-card h1{font-size:28px; letter-spacing:-.03em;}
+.auth-card .lead{color:var(--muted); margin:8px 0 26px; font-size:14.5px;}
+.auth-card .field label{color:var(--muted);}
+.input-wrap{position:relative;}
+.input-wrap .input-ic{position:absolute; left:15px; top:50%; transform:translateY(-50%); width:18px; height:18px; color:var(--faint); pointer-events:none; transition:color .15s;}
+.input-wrap .input-ic svg{width:100%; height:100%; display:block;}
+.input-wrap input{padding-left:44px !important;}
+.input-wrap:focus-within .input-ic{color:var(--brand);}
+.auth-card .field input{min-height:50px; background:var(--panel);}
+.auth-card .btn-amber{min-height:52px; font-size:15px; box-shadow:0 12px 30px rgba(124,58,237,.45);}
+.auth-card .btn[disabled]{opacity:.9; cursor:progress; transform:none;}
+#login-btn[disabled]::before,#signup-btn[disabled]::before{
+  content:''; width:17px; height:17px; border-radius:50%; flex-shrink:0;
+  border:2px solid rgba(255,255,255,.45); border-top-color:#fff; animation:spin .7s linear infinite;
+}
+.auth-card .err{
+  display:none; margin-top:10px; padding:11px 13px; border-radius:12px; background:var(--red-bg); color:var(--red);
+  font-size:13px; font-weight:600; line-height:1.4; animation:shake .4s ease;
+}
+.auth-theme{
+  position:absolute; top:18px; right:18px; z-index:5;
+  background:rgba(255,255,255,.16); color:#fff; border-color:rgba(255,255,255,.32);
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+}
+.auth-theme:hover{background:rgba(255,255,255,.28); border-color:rgba(255,255,255,.55);}
+
+@media(max-width:980px){ .auth-hero{padding:44px 36px;} }
+@media(max-width:880px){
+  .auth{flex-direction:column;}
+  .auth-hero{flex:none; padding:26px 22px 8px; gap:16px;}
+  .auth-brand .mark{width:50px; height:50px; border-radius:15px;}
+  .auth-brand b{font-size:22px;}
+  .auth-brand{padding-right:58px;}
+  .auth-quote{padding:16px 0;}
+  .auth-quote blockquote{font-size:19px;}
+  .auth-quote figcaption{margin-top:9px;}
+  .auth-lead h2{font-size:22px; margin-bottom:6px;}
+  .auth-lead p{font-size:13.5px;}
+  .auth-foot{display:none;}
+  .auth-panel{flex:none; align-items:flex-start; padding:14px 16px 36px;}
+  .auth-card{padding:28px 22px; border-radius:26px;}
+  .auth-card h1{font-size:24px;}
+  .auth-shapes .s1{left:-30px; top:46%; width:110px; height:110px;}
+  .auth-shapes .s3{width:150px; height:150px; right:-60px;}
+  .auth-shapes .s2{display:none;}
+}
+@media(prefers-reduced-motion:reduce){ .auth-shapes span{animation:none;} }
+
 
 /* ---------- app shell ---------- */
 #app{display:none; min-height:100vh;}
@@ -429,7 +535,7 @@ tr:last-child td{border-bottom:none;}
 .gi-ring-center .lbl{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.1em; margin-top:4px;}
 .big-start-btn{
   width:100%; max-width:340px; margin:0 auto; padding:22px; font-size:16px; border-radius:20px;
-  background:var(--brand-grad); color:#fff; font-weight:700; box-shadow:0 14px 32px rgba(99,102,241,.4);
+  background:var(--brand-grad); color:#fff; font-weight:700; box-shadow:0 14px 32px rgba(124,58,237,.4);
   display:flex; flex-direction:column; align-items:center; gap:4px; border:none; transition:transform .12s, filter .15s;
 }
 .big-start-btn small{font-weight:500; font-size:12px; opacity:.85;}
@@ -471,7 +577,7 @@ tr:last-child td{border-bottom:none;}
 .bn-c-green {--chip-bg:var(--green-bg); --chip-ink:var(--green);}
 .bn-c-pink  {--chip-bg:rgba(236,72,153,.13); --chip-ink:#DB2777;}
 [data-theme="dark"] .bn-c-pink{--chip-ink:#F472B6;}
-.bn-item.active .bn-chip{background:var(--brand); color:#fff; box-shadow:0 6px 16px rgba(99,102,241,.45); transform:translateY(-2px);}
+.bn-item.active .bn-chip{background:var(--brand); color:#fff; box-shadow:0 6px 16px rgba(124,58,237,.45); transform:translateY(-2px);}
 .bn-item:active .bn-chip{transform:scale(.88);}
 .bn-fab-wrap{
   position:absolute; left:50%; top:-28px; transform:translateX(-50%);
@@ -480,10 +586,10 @@ tr:last-child td{border-bottom:none;}
 .bn-fab{
   width:58px; height:58px; border-radius:50%; color:#fff; background:var(--brand-grad);
   display:flex; align-items:center; justify-content:center; border:5px solid var(--panel);
-  box-shadow:0 10px 24px rgba(99,102,241,.5); transition:transform .15s, box-shadow .15s;
+  box-shadow:0 10px 24px rgba(124,58,237,.5); transition:transform .15s, box-shadow .15s;
 }
 .bn-fab svg{width:26px; height:26px; display:block;}
-.bn-fab.active{box-shadow:0 0 0 3px var(--brand-soft), 0 10px 24px rgba(99,102,241,.55);}
+.bn-fab.active{box-shadow:0 0 0 3px var(--brand-soft), 0 10px 24px rgba(124,58,237,.55);}
 .bn-fab-wrap:active .bn-fab{transform:scale(.9);}
 .bn-fab-label{font-size:10.5px; font-weight:700; color:var(--muted);}
 .bn-fab-label.active{color:var(--brand-link);}
@@ -562,23 +668,6 @@ tr:last-child td{border-bottom:none;}
   .btn-sm{min-height:40px;}
   #toast-wrap{left:12px; right:12px; top:12px; max-width:none; align-items:stretch;}
 
-  /* auth: gradient header + card that overlaps it */
-  .auth{flex-direction:column;}
-  .auth-hero{flex:none; padding:24px 22px 70px; border-radius:0 0 30px 30px; gap:20px;}
-  .auth-quote{padding:16px 0;}
-  .auth-quote blockquote{font-size:19px;}
-  .auth-quote figcaption{margin-top:8px;}
-  .auth-lead h2{font-size:22px; margin-bottom:6px;}
-  .auth-lead p{font-size:13.5px;}
-  .auth-foot{display:none;}
-  .auth-panel{flex:none; align-items:flex-start; padding:0 16px 36px; margin-top:-46px;}
-  .auth-card{background:var(--panel); border:1px solid var(--line); border-radius:24px; padding:26px 20px; box-shadow:var(--shadow-lg);}
-  .auth-card h1{font-size:24px;}
-  .auth-theme{background:rgba(255,255,255,.18); color:#fff; border-color:rgba(255,255,255,.32);}
-  .auth-theme:hover{background:rgba(255,255,255,.28); border-color:rgba(255,255,255,.5);}
-}
-@media(min-width:881px){
-  .auth-theme{background:var(--panel);}
 }
 
 /* ---------- phones: bottom-sheet modals + tables become cards ---------- */
@@ -622,6 +711,223 @@ tr:last-child td{border-bottom:none;}
   *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;}
 }
 
+/* =====================================================================
+   v3 additions: KPI cards, charts, filters, section + schedule cards
+   ===================================================================== */
+/* ---------- KPI stat cards ---------- */
+.kpi-grid{display:grid; grid-template-columns:repeat(6,1fr); gap:12px; margin-bottom:18px;}
+.kpi-grid.five{grid-template-columns:repeat(5,1fr);}
+.kpi{
+  --k:var(--brand-link); --k-bg:var(--brand-soft);
+  position:relative; display:flex; flex-direction:column; gap:6px; text-align:left; padding:14px 14px 13px;
+  background:linear-gradient(180deg, var(--k-bg), transparent 62%), var(--panel);
+  border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); color:var(--text); min-width:0;
+  transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.kpi:hover{transform:translateY(-2px); border-color:var(--k); box-shadow:var(--shadow-lg);}
+.kpi:active{transform:scale(.98);}
+.t-brand{--k:var(--brand-link); --k-bg:var(--brand-soft);}
+.t-blue{--k:var(--blue); --k-bg:var(--blue-bg);}
+.t-amber{--k:var(--amber-dark); --k-bg:var(--amber-bg);}
+.t-green{--k:var(--green); --k-bg:var(--green-bg);}
+.t-red{--k:var(--red); --k-bg:var(--red-bg);}
+.kpi-top{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:34px;}
+.kpi-ic{width:34px; height:34px; padding:8px; border-radius:11px; background:var(--k-bg); color:var(--k); flex-shrink:0; box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--k) 18%, transparent);}
+.kpi-ic svg{width:100%; height:100%; display:block;}
+.kpi-val{font-family:'Plus Jakarta Sans',sans-serif; font-size:30px; font-weight:800; line-height:1; letter-spacing:-.03em; font-variant-numeric:tabular-nums;}
+.kpi.has.t-green .kpi-val{color:var(--green);}
+.kpi.has.t-amber .kpi-val{color:var(--amber-dark);}
+.kpi.has.t-red .kpi-val{color:var(--red);}
+.kpi.alert{border-color:color-mix(in srgb, var(--red) 40%, var(--line));}
+.kpi-label{font-size:12px; font-weight:600; color:var(--muted); line-height:1.25;}
+.kpi-trend{font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:99px; background:var(--panel-2); color:var(--muted); white-space:nowrap;}
+.kpi-trend small{font-weight:600; opacity:.85; font-size:10px;}
+.kpi-trend.good{background:var(--green-bg); color:var(--green);}
+.kpi-trend.bad{background:var(--red-bg); color:var(--red);}
+.alert-strip{
+  display:flex; align-items:center; gap:10px; padding:11px 14px; border-radius:14px; margin-bottom:16px;
+  font-size:13px; font-weight:600; background:var(--red-bg); color:var(--red);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--red) 25%, transparent);
+}
+.alert-strip.warn{background:var(--amber-bg); color:var(--amber-dark); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--amber-dark) 25%, transparent);}
+.alert-strip svg{width:18px; height:18px; flex-shrink:0;}
+.alert-strip .btn{margin-left:auto;}
+
+/* ---------- filter bar ---------- */
+.filter-bar{padding:14px 16px; margin-bottom:16px;}
+.fb-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+.fb-hint{font-size:12px; color:var(--muted); flex:1; min-width:160px;}
+.fb-toggle{display:none;}
+.fb-body{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-top:12px;}
+.fgroup label{display:block; font-size:10.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.07em; margin-bottom:5px;}
+.fgroup select{width:100%; padding:10px 12px; border-radius:var(--radius-sm); border:1.5px solid var(--line); background:var(--panel); color:var(--text); font-size:13.5px; font-weight:500; min-height:42px;}
+.fgroup select:focus{outline:none; border-color:var(--brand); box-shadow:0 0 0 4px var(--brand-soft);}
+
+/* ---------- dashboard grid ---------- */
+.dash-row{display:grid; gap:16px; margin-bottom:16px; align-items:stretch;}
+.cols-2-1{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);}
+.cols-1-1{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+.chart-card{padding:18px 18px 16px; min-width:0; display:flex; flex-direction:column;}
+.chart-head{display:flex; align-items:flex-start; justify-content:space-between; gap:10px 14px; flex-wrap:wrap; margin-bottom:12px;}
+.chart-title{font-size:15.5px; font-weight:800; letter-spacing:-.02em;}
+.chart-sub{font-size:12px; color:var(--muted); margin-top:2px;}
+.seg{display:inline-flex; padding:3px; gap:2px; background:var(--panel-2); border:1px solid var(--line-soft); border-radius:12px; max-width:100%; overflow-x:auto;}
+.seg button{border:none; background:none; padding:7px 12px; border-radius:9px; font-size:12px; font-weight:700; color:var(--muted); white-space:nowrap; min-height:32px;}
+.seg button:hover{color:var(--text);}
+.seg button.on{background:var(--panel); color:var(--brand-link); box-shadow:var(--shadow);}
+.chart-box{position:relative; flex:1; min-height:200px; width:100%;}
+.chart-box svg{display:block; max-width:100%; overflow:visible;}
+.ch-axis{fill:var(--muted); font-size:11px; font-family:'Inter',sans-serif;}
+.ch-axis.strong{font-weight:600;}
+.ch-title{fill:var(--faint); font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; font-family:'Inter',sans-serif;}
+.ch-grid{stroke:var(--line); stroke-dasharray:3 4; stroke-width:1;}
+.ch-base{stroke:var(--line); stroke-width:1.2;}
+.ch-bar{transition:opacity .15s; cursor:pointer;}
+.ch-bar:hover,.ch-bar:focus{opacity:.8; outline:none;}
+.ch-bar:focus-visible{stroke:var(--text); stroke-width:2;}
+.ch-hit{fill:transparent;}
+.ch-col .ch-guide{stroke:var(--faint); stroke-width:1; stroke-dasharray:3 3; opacity:0;}
+.ch-col:hover .ch-guide,.ch-col:focus-within .ch-guide{opacity:.9;}
+.ch-line{fill:none; stroke-width:2.3; stroke-linejoin:round; stroke-linecap:round;}
+.ch-seg{fill:none; stroke-width:24; cursor:pointer; transition:opacity .15s, stroke-width .15s;}
+.ch-seg:hover,.ch-seg:focus{opacity:.85; stroke-width:28; outline:none;}
+.f-sched{fill:var(--ch-sched);} .f-done{fill:var(--ch-done);} .f-miss{fill:var(--ch-miss);} .f-up{fill:var(--ch-up);} .f-ong{fill:var(--ch-ong);}
+.s-sched{stroke:var(--ch-sched);} .s-done{stroke:var(--ch-done);} .s-miss{stroke:var(--ch-miss);} .s-up{stroke:var(--ch-up);} .s-ong{stroke:var(--ch-ong);}
+.b-sched{background:var(--ch-sched);} .b-done{background:var(--ch-done);} .b-miss{background:var(--ch-miss);} .b-up{background:var(--ch-up);} .b-ong{background:var(--ch-ong);}
+.ch-donut-num{fill:var(--text); font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:30px;}
+.ch-donut-lbl{fill:var(--muted); font-size:11px; font-weight:600;}
+.legend{display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:12px; font-size:12px; color:var(--muted); font-weight:600;}
+.legend span{display:inline-flex; align-items:center; gap:6px;}
+.legend i{display:inline-block; width:10px; height:10px; border-radius:3px;}
+.donut-wrap{display:flex; align-items:center; justify-content:center; gap:20px 26px; flex-wrap:wrap; padding:4px 0;}
+.donut-legend{list-style:none; display:flex; flex-direction:column; gap:6px; flex:1; min-width:170px; max-width:260px;}
+.donut-legend li button{
+  width:100%; display:grid; grid-template-columns:12px 1fr auto auto; align-items:center; gap:9px; padding:8px 10px;
+  border:1px solid transparent; background:var(--panel-2); border-radius:11px; font-size:13px; color:var(--text); text-align:left;
+}
+.donut-legend li button:hover{border-color:var(--line);}
+.donut-legend i{width:12px; height:12px; border-radius:4px;}
+.donut-legend b{font-variant-numeric:tabular-nums;}
+.donut-legend small{color:var(--muted); font-weight:700; min-width:38px; text-align:right;}
+.chart-empty{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:190px; text-align:center; color:var(--muted); font-size:13px; padding:10px;}
+.chart-empty svg{width:34px; height:34px; color:var(--faint);}
+.chart-empty small{font-size:12px; color:var(--faint); max-width:280px;}
+.skeleton{background:linear-gradient(90deg, var(--panel-2), var(--line-soft), var(--panel-2)); background-size:220% 100%; animation:shimmer 1.4s linear infinite; border-radius:14px;}
+@keyframes shimmer{from{background-position:120% 0;}to{background-position:-120% 0;}}
+.sk-kpi{height:104px;} .sk-chart{height:230px;}
+.hbars{display:flex; flex-direction:column;}
+.hbar-row{display:grid; grid-template-columns:minmax(84px,138px) minmax(0,1fr) auto; gap:12px; align-items:center; padding:7px 0; border-bottom:1px solid var(--line-soft);}
+.hbar-row:last-child{border-bottom:none;}
+.hbar-name{font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.hbar-name small{display:block; font-size:10.5px; color:var(--muted); font-weight:600;}
+.hbar-track{height:18px; border-radius:9px; background:var(--panel-2); overflow:hidden;}
+.hbar-fill{display:flex; height:100%; gap:2px; border-radius:9px; overflow:hidden; min-width:10px;}
+.hseg{display:block; height:100%; min-width:3px; cursor:pointer; transition:opacity .15s;}
+.hseg:hover,.hseg:focus{opacity:.78; outline:none;}
+.hseg:focus-visible{box-shadow:inset 0 0 0 2px var(--text);}
+.hbar-num{display:flex; flex-direction:column; align-items:flex-end; line-height:1.15; min-width:58px; font-size:13px;}
+.hbar-num b{font-variant-numeric:tabular-nums;}
+.hbar-num small{font-size:10.5px; color:var(--muted); font-weight:700;}
+.more-link{align-self:flex-start; margin-top:8px; border:none; background:none; color:var(--brand-link); font-weight:700; font-size:12.5px; padding:6px 0;}
+.data-note{font-size:11.5px; color:var(--faint); margin:6px 2px 0; line-height:1.5;}
+.list-card{padding:6px 18px 12px;}
+.list-head{display:flex; align-items:center; justify-content:space-between; padding:14px 0 6px;}
+.list-row{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--line-soft); cursor:pointer; background:none; border-left:none; border-right:none; border-top:none; width:100%; text-align:left; color:var(--text);}
+.list-row:last-child{border-bottom:none;}
+.list-row .sec{font-weight:700; font-size:14px;}
+.list-row .meta{font-size:12px; color:var(--muted); margin-top:1px;}
+.list-row:hover .sec{color:var(--brand-link);}
+
+/* ---------- chart tooltip ---------- */
+#chart-tip{
+  position:fixed; z-index:600; display:none; pointer-events:none; max-width:240px;
+  background:var(--toast-bg); color:#fff; padding:9px 12px; border-radius:11px; font-size:12px; line-height:1.55;
+  box-shadow:var(--shadow-lg); border:1px solid rgba(255,255,255,.1);
+}
+#chart-tip b{font-weight:700;}
+#chart-tip .tip-hint{margin-top:5px; padding-top:5px; border-top:1px solid rgba(255,255,255,.18); opacity:.8; font-size:11px;}
+
+/* ---------- section + schedule cards ---------- */
+.sc-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:14px;}
+.sc-card{padding:16px; display:flex; flex-direction:column; gap:12px; position:relative;}
+.sc-card.off{opacity:.8;}
+.sc-head{display:flex; align-items:center; gap:12px;}
+.sc-title{flex:1; min-width:0;}
+.sc-name{font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:17px; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.sc-chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;}
+.chip{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:99px; background:var(--panel-2); border:1px solid var(--line-soft); color:var(--muted); white-space:nowrap;}
+.chip svg{width:13px; height:13px; display:block;}
+.chip.warn{background:var(--amber-bg); color:var(--amber-dark); border-color:transparent;}
+.chip.brand{background:var(--brand-soft); color:var(--brand-link); border-color:transparent;}
+.sc-row{display:flex; align-items:center; gap:10px; font-size:13.5px; min-width:0;}
+.sc-row svg{width:17px; height:17px; color:var(--muted); flex-shrink:0;}
+.sc-row span{color:var(--muted);}
+.sc-row b{margin-left:auto; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.sc-sched{display:flex; align-items:center; gap:11px; background:var(--brand-soft); border-radius:13px; padding:11px 13px;}
+.sc-sched svg{width:20px; height:20px; color:var(--brand-link); flex-shrink:0;}
+.sc-sched .t{font-weight:800; font-size:13.5px;}
+.sc-sched .s{font-size:12px; color:var(--muted); margin-top:1px;}
+.sc-sched.none{background:var(--panel-2); color:var(--muted); font-size:13px;}
+.sc-actions{display:flex; gap:8px; margin-top:auto; align-items:center;}
+.sc-actions .btn-ghost{flex:1;}
+.menu{position:relative;}
+.menu.open{z-index:60;}
+.menu-pop{display:none; position:absolute; right:0; top:calc(100% + 6px); min-width:176px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:6px; box-shadow:var(--shadow-lg);}
+.menu.open .menu-pop{display:block;}
+.menu-pop button{display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; border:none; background:none; border-radius:10px; font-size:13.5px; font-weight:600; color:var(--text); text-align:left; min-height:42px;}
+.menu-pop button svg{width:17px; height:17px; flex-shrink:0;}
+.menu-pop button:hover{background:var(--panel-2);}
+.menu-pop button.danger{color:var(--red);}
+.menu-pop button.danger:hover{background:var(--red-bg);}
+.icon-btn.sm{width:38px; height:38px; border-radius:11px;}
+.sch-card{padding:16px; display:flex; flex-direction:column; gap:10px;}
+.sch-card.off{opacity:.8;}
+.sch-card.has-conflict{border-color:color-mix(in srgb, var(--amber-dark) 45%, var(--line));}
+.sch-top{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+.sch-time{font-family:'Plus Jakarta Sans',sans-serif; font-size:27px; font-weight:800; letter-spacing:-.03em; line-height:1.1; font-variant-numeric:tabular-nums;}
+.sch-time.note{font-size:20px;}
+.sch-end{font-size:13px; font-weight:600; color:var(--muted); margin-top:2px;}
+.sch-end b{color:var(--text);}
+.sch-sec{display:flex; align-items:center; gap:10px; padding-top:10px; border-top:1px solid var(--line-soft);}
+.sch-sec .nm{font-weight:800; font-size:14.5px;}
+.sch-sec .sub{font-size:12px; color:var(--muted);}
+.sch-meta{display:flex; flex-wrap:wrap; gap:6px;}
+.list-count{font-size:12px; color:var(--muted); font-weight:600; margin:2px 2px 12px;}
+
+/* ---------- misc v3 ---------- */
+@keyframes chipPop{0%{transform:scale(.78);}55%{transform:translateY(-5px) scale(1.1);}100%{transform:translateY(-2px) scale(1);}}
+.bn-item.active .bn-chip{animation:chipPop .42s cubic-bezier(.3,1.4,.5,1);}
+html{scroll-padding-bottom:140px;}
+
+@media(max-width:1200px){
+  .kpi-grid,.kpi-grid.five{grid-template-columns:repeat(3,1fr);}
+  .fb-body{grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@media(max-width:980px){
+  .cols-2-1,.cols-1-1{grid-template-columns:minmax(0,1fr);}
+}
+@media(max-width:880px){
+  .sf-body{display:none;}
+  .sf-body.open{display:flex;}
+  .kpi-grid,.kpi-grid.five{grid-template-columns:repeat(2,1fr); gap:10px;}
+  .kpi-grid .kpi:last-child:nth-child(odd){grid-column:span 2;}
+  .kpi{padding:12px;}
+  .kpi-val{font-size:26px;}
+  .fb-toggle{display:inline-flex;}
+  .fb-body{display:none; grid-template-columns:repeat(2,minmax(0,1fr));}
+  .fb-body.open{display:grid;}
+  .fb-hint{display:none;}
+  .fgroup select{font-size:16px;}
+  .chart-card{padding:16px 14px 14px;}
+  .hbar-row{grid-template-columns:minmax(88px,112px) minmax(0,1fr) auto; gap:9px;}
+  .sc-grid{grid-template-columns:minmax(0,1fr);}
+  .donut-legend{max-width:none;}
+}
+
+.list-row{flex-wrap:wrap;}
+.list-row>.row:first-child{flex:1 1 190px; min-width:0;}
+.list-row .btn{white-space:nowrap;}
+
 </style>
 </head>
 <body>
@@ -637,6 +943,7 @@ tr:last-child td{border-bottom:none;}
 
 <!-- ================= LOGIN ================= -->
 <div id="login-screen" class="auth" style="display:none;">
+  <div class="auth-shapes" aria-hidden="true"><span class="s1"></span><span class="s2"></span><span class="s3"></span><span class="s4"></span><span class="s5"></span><span class="s6"></span></div>
   <button class="theme-btn auth-theme" onclick="toggleTheme()" aria-label="Toggle dark mode"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
   <section class="auth-hero">
     <div class="auth-brand"><span class="mark" role="img" aria-label="Infotech Organization logo"></span><div><b>GIMS</b><small>Ground Improvement Management System</small></div></div>
@@ -652,15 +959,15 @@ tr:last-child td{border-bottom:none;}
       <p class="lead">Sign in to track Ground Improvement for your section.</p>
       <div class="field">
         <label for="login-email">Email</label>
-        <input type="email" id="login-email" placeholder="e.g. juan@example.com" autocomplete="email">
+        <div class="input-wrap"><span class="input-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg></span><input type="email" id="login-email" placeholder="e.g. juan@example.com" autocomplete="email"></div>
       </div>
       <div class="field">
         <label for="login-password">Password</label>
-        <div class="pw-wrap">
+        <div class="pw-wrap input-wrap"><span class="input-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
           <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
           <button type="button" class="pw-toggle" id="pw-toggle-btn" onclick="togglePasswordVisibility()" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
-        <div class="err" id="login-err">Invalid email or password.</div>
+        <div class="err" id="login-err" role="alert">Invalid email or password.</div>
       </div>
       <div class="login-row-2">
         <label><input type="checkbox" id="remember-me"> Remember me</label>
@@ -682,6 +989,7 @@ tr:last-child td{border-bottom:none;}
 
 <!-- ================= STUDENT SIGN UP ================= -->
 <div id="signup-screen" class="auth" style="display:none;">
+  <div class="auth-shapes" aria-hidden="true"><span class="s1"></span><span class="s2"></span><span class="s3"></span><span class="s4"></span><span class="s5"></span><span class="s6"></span></div>
   <button class="theme-btn auth-theme" onclick="toggleTheme()" aria-label="Toggle dark mode"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
   <section class="auth-hero">
     <div class="auth-brand"><span class="mark" role="img" aria-label="Infotech Organization logo"></span><div><b>GIMS</b><small>Ground Improvement Management System</small></div></div>
@@ -695,37 +1003,19 @@ tr:last-child td{border-bottom:none;}
     <div class="auth-card">
       <h1>Student sign up</h1>
       <p class="lead">It only takes a minute.</p>
-      <div class="field">
-        <label for="su-name">Full Name</label>
-        <input type="text" id="su-name" placeholder="e.g. Juan Dela Cruz">
-      </div>
-      <div class="field">
-        <label for="su-studentno">Student ID / Student Number</label>
-        <input type="text" id="su-studentno" placeholder="e.g. 2023-00123">
-      </div>
-      <div class="field">
-        <label for="su-email">Email</label>
-        <input type="email" id="su-email" placeholder="e.g. juan@example.com" autocomplete="email">
-      </div>
-      <div class="field">
-        <label for="su-section">Section</label>
-        <select id="su-section"><option value="">Loading sections…</option></select>
-      </div>
-      <div class="field">
-        <label for="su-password">Password</label>
-        <div class="pw-wrap">
+      <div class="field"><label for="su-name">Full Name</label><div class="input-wrap"><span class="input-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span><input type="text" id="su-name" placeholder="e.g. Juan Dela Cruz" autocomplete="name"></div></div>
+      <div class="field"><label for="su-studentno">Student ID / Student Number</label><input type="text" id="su-studentno" placeholder="e.g. 2023-00123"></div>
+      <div class="field"><label for="su-email">Email</label><div class="input-wrap"><span class="input-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg></span><input type="email" id="su-email" placeholder="e.g. juan@example.com" autocomplete="email"></div></div>
+      <div class="field"><label for="su-section">Section</label><select id="su-section"><option value="">Loading sections…</option></select></div>
+      <div class="field"><label for="su-password">Password</label>
+        <div class="pw-wrap input-wrap"><span class="input-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
           <input type="password" id="su-password" placeholder="At least 6 characters" autocomplete="new-password">
-          <button type="button" class="pw-toggle" onclick="toggleFieldVisibility('su-password', this)" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
-        </div>
-      </div>
-      <div class="field">
-        <label for="su-confirm">Confirm Password</label>
-        <div class="pw-wrap">
+          <button type="button" class="pw-toggle" onclick="toggleFieldVisibility('su-password', this)" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+      <div class="field"><label for="su-confirm">Confirm Password</label>
+        <div class="pw-wrap input-wrap"><span class="input-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
           <input type="password" id="su-confirm" placeholder="Re-enter your password" autocomplete="new-password">
-          <button type="button" class="pw-toggle" onclick="toggleFieldVisibility('su-confirm', this)" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
-        </div>
-        <div class="err" id="signup-err"></div>
-      </div>
+          <button type="button" class="pw-toggle" onclick="toggleFieldVisibility('su-confirm', this)" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <div class="err" id="signup-err" role="alert"></div></div>
       <button class="btn btn-amber btn-block" id="signup-btn" onclick="handleSignup()">Create Account</button>
       <div style="text-align:center;margin-top:18px;font-size:14px;color:var(--muted);">
         Already have an account?
@@ -761,6 +1051,7 @@ tr:last-child td{border-bottom:none;}
 
 <div id="notif-panel" class="notif-dropdown hidden"></div>
 <div id="modal-root"></div>
+<div id="chart-tip" role="tooltip"></div>
 
 <!-- ============================================================
      FIREBASE INIT (Phase 4 Auth + Phase 5 Firestore)
@@ -885,7 +1176,10 @@ let sections = [];
 // GI_SESSIONS: {id, scheduleId, sectionId, oicId, date('YYYY-MM-DD'), scheduledStart(ms|null), actualStart(ms), actualEnd(ms|null), duration(min), status, startedBy}
 // Still in-memory for one more phase.
 let sessions = [];
-let remindersSent = new Set(); // `${sectionId}_${date}` keys, reset naturally each new day since date changes
+let remindersSent = new Set();
+let dataReady = {sections:false, schedules:false, users:false, sessions:false};
+let dataErrors = {};
+let renderDeferred = false, lastRenderAt = 0; // `${sectionId}_${date}` keys, reset naturally each new day since date changes
 
 let notifications = []; // {id, userId('admin'|'broadcast'|uid), title, message, type, timestamp, read}
 let auditLog = []; // {id, actor, action, detail, timestamp}
@@ -909,7 +1203,6 @@ let sectionSortBy = 'year';
 /* ---------------------------- HELPERS ---------------------------- */
 function $(sel){ return document.querySelector(sel); }
 function el(html){ const t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstChild; }
-function todayStr(){ return new Date().toISOString().slice(0,10); }
 function fmtTime12(hhmm){
   if(!hhmm) return '—';
   let [h,m]=hhmm.split(':').map(Number);
@@ -949,13 +1242,6 @@ function timeAgo(ts){
 }
 
 /* Compute "today's scheduled start timestamp" for a schedule, if today matches its day */
-function scheduledStartToday(schedule){
-  if(schedule.day !== DAY_NAMES[new Date().getDay()]) return null;
-  if(!schedule.start) return null;
-  const [h,m] = schedule.start.split(':').map(Number);
-  const d = new Date(); d.setHours(h,m,0,0);
-  return d.getTime();
-}
 
 /* Determine live status for a section today, factoring in any session record */
 function liveStatus(section){
@@ -973,7 +1259,7 @@ function liveStatus(section){
     if(session.status==='cancelled') return {status:'cancelled', session, sched};
     if(session.status==='missed') return {status:'missed', session, sched};
   }
-  if(sched.day !== DAY_NAMES[new Date().getDay()]) return {status:'upcoming', session:null, sched};
+  if(sched.day !== DAY_NAMES[todayDow()]) return {status:'upcoming', session:null, sched};
   if(!sched.start) return {status:'upcoming', session:null, sched, note:'Time to be set by Admin'};
   const startMs = scheduledStartToday(sched);
   const now = Date.now();
@@ -1044,7 +1330,7 @@ async function sweep(){
   const today = todayStr();
   for(const sec of sections){
     const sched = scheduleFor(sec.id);
-    if(!sched || !sched.active || sched.day!==DAY_NAMES[new Date().getDay()] || !sched.start) continue;
+    if(!sched || !sched.active || sched.day!==DAY_NAMES[todayDow()] || !sched.start) continue;
     const already = sessions.find(s=>s.sectionId===sec.id && s.date===today);
     if(already) continue;
     const startMs = scheduledStartToday(sched);
@@ -1070,7 +1356,7 @@ async function sweep(){
     for(const sec of sections){
       if(!myIds.has(sec.id)) continue;
       const sched = scheduleFor(sec.id);
-      if(!sched || !sched.active || sched.day!==DAY_NAMES[new Date().getDay()] || !sched.start) continue;
+      if(!sched || !sched.active || sched.day!==DAY_NAMES[todayDow()] || !sched.start) continue;
       const already = sessions.find(s=>s.sectionId===sec.id && s.date===today);
       if(already) continue;
       const reminderKey = `${sec.id}_${today}`;
@@ -1094,8 +1380,10 @@ async function sweep(){
   // and doing so was force-closing any open dropdown the moment you tapped it.
   // (Actual session changes now arrive via the sessions listener, which already
   // re-renders on its own — this is only for the pure clock-tick screens.)
-  const LIVE_TICK_VIEWS = new Set(['oic-gi','oic-home','student-home','admin-dashboard']);
-  if(currentView && LIVE_TICK_VIEWS.has(currentView)) render();
+  // Only the GI timer needs a per-second redraw. Dashboards refresh every ~20s so filter
+  // dropdowns and chart tooltips are never torn down while someone is using them.
+  if(currentView==='oic-gi') renderSoft();
+  else if(['oic-home','student-home','admin-dashboard'].includes(currentView) && Date.now()-lastRenderAt>20000) renderSoft();
 }
 setInterval(sweep, 1000);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) sweep(); });
@@ -1108,25 +1396,24 @@ document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) sweep()
 let firestoreUnsubs = [];
 function startFirestoreListeners(){
   stopFirestoreListeners();
-  firestoreUnsubs.push(fsOnSnapshot(fsCollection(db,'sections'), snap=>{
-    sections = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    if(currentView) render();
-  }, err=>console.error('[DATABASE] sections listener', err.code, err.message)));
-
-  firestoreUnsubs.push(fsOnSnapshot(fsCollection(db,'schedules'), snap=>{
-    schedules = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    if(currentView) render();
-  }, err=>console.error('[DATABASE] schedules listener', err.code, err.message)));
-
-  firestoreUnsubs.push(fsOnSnapshot(fsCollection(db,'users'), snap=>{
-    users = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    if(currentView) render();
-  }, err=>console.error('[DATABASE] users listener', err.code, err.message)));
-
-  firestoreUnsubs.push(fsOnSnapshot(fsCollection(db,'sessions'), snap=>{
-    sessions = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    if(currentView) render();
-  }, err=>console.error('[DATABASE] sessions listener', err.code, err.message)));
+  dataReady = {sections:false, schedules:false, users:false, sessions:false};
+  dataErrors = {};
+  const watch = (name, apply)=>{
+    firestoreUnsubs.push(fsOnSnapshot(fsCollection(db,name), snap=>{
+      apply(snap.docs.map(d=>({id:d.id, ...d.data()})));
+      dataReady[name] = true; delete dataErrors[name];
+      if(currentView) renderSoft();
+    }, err=>{
+      console.error('[DATABASE] '+name+' listener', err.code, err.message);
+      dataReady[name] = true;                       // stop the loading skeleton even if this collection can't be read
+      if(name!=='users') dataErrors[name] = true;   // OIC/student accounts are not allowed to list users — expected, not an error
+      if(currentView) renderSoft();
+    }));
+  };
+  watch('sections',  v=>{ sections = v; });
+  watch('schedules', v=>{ schedules = v; });
+  watch('users',     v=>{ users = v; });
+  watch('sessions',  v=>{ sessions = v; });
 }
 function stopFirestoreListeners(){
   firestoreUnsubs.forEach(unsub=>unsub());
@@ -1319,6 +1606,7 @@ async function handleLogin(){
     $('#app').style.display='block';
     const home = profile.role==='admin' ? 'admin-dashboard' : profile.role==='oic' ? 'oic-home' : 'student-home';
     navigate(home);
+    toast('Welcome back, '+(profile.name||'').split(' ')[0]+'!', 'success');
   } catch(err){
     console.error('[AUTH]', err.code || err, err.message || '');
     errBox.textContent = authErrorMessage(err.code);
@@ -1376,7 +1664,8 @@ async function logout(){
   stopFirestoreListeners();
   try{ await signOut(auth); }catch(e){ console.error('[AUTH] sign-out error', e); }
   currentUser = null;
-  users = []; sections = []; schedules = [];
+  users = []; sections = []; schedules = []; sessions = []; remindersSent = new Set();
+  dataReady = {sections:false, schedules:false, users:false, sessions:false}; dataErrors = {};
   $('#app').style.display='none';
   $('#login-screen').style.display='flex';
   $('#login-email').value=''; $('#login-password').value='';
@@ -1541,6 +1830,8 @@ function render(){
   // gets reset to the left edge within ~1 second, mid-swipe.
   const tableScrollLefts = Array.from(root.querySelectorAll('.table-scroll')).map(el=>el.scrollLeft);
   if(fn) root.innerHTML = fn();
+  lastRenderAt = Date.now(); renderDeferred = false;
+  if(typeof drawCharts==='function') drawCharts();
   root.querySelectorAll('.table-scroll').forEach((el,i)=>{ if(tableScrollLefts[i]) el.scrollLeft = tableScrollLefts[i]; });
   window.scrollTo(0, scrollY);
   renderNotifDot();
@@ -1559,80 +1850,6 @@ function statusPill(status){
 }
 
 /* ================= ADMIN: DASHBOARD ================= */
-function renderAdminDashboard(){
-  const today = DAY_NAMES[new Date().getDay()];
-  const todays = sections.filter(s=>{const sc=scheduleFor(s.id); return sc && sc.active && sc.day===today;});
-  const statuses = todays.map(s=>({sec:s, live:liveStatus(s)}));
-  const completed = statuses.filter(x=>['completed'].includes(x.live.status)).length;
-  const ongoing = statuses.filter(x=>x.live.status==='ongoing').length;
-  const missed = statuses.filter(x=>['missed','missed-pending'].includes(x.live.status)).length;
-
-  // Color rule, applied consistently everywhere on this screen (and Reports):
-  // red = needs attention, green = success, neutral = plain informational count.
-  const cards = [
-    ['Total Sections', sections.length, DASH_ICONS.sections, 'var(--text)'],
-    ['Total OICs', users.filter(u=>u.role==='oic').length, DASH_ICONS.oics, 'var(--text)'],
-    ['GI Scheduled Today', todays.length, DASH_ICONS.scheduled, 'var(--text)'],
-    ['Ongoing Now', ongoing, DASH_ICONS.ongoing, 'var(--text)'],
-    ['Completed Today', completed, DASH_ICONS.completed, 'var(--green)'],
-  ];
-  const cardsHtml = cards.map(([label,val,ic,color])=>`
-    <div class="overview-cell">
-      <div class="overview-ic" style="color:${color}">${ic}</div>
-      <div class="overview-val" style="color:${color}">${val}</div>
-      <div class="overview-label">${label}</div>
-    </div>`).join('');
-
-  const attnClass = missed>0 ? 'attn-alert' : 'attn-ok';
-  const attnIcon = missed>0 ? DASH_ICONS.missed : DASH_ICONS.completed;
-  const attnText = missed>0
-    ? `${missed} section${missed===1?'':'s'} did not start Ground Improvement within the grace period today.`
-    : `No missed Ground Improvement sessions today.`;
-
-  const canCover = new Set(['upcoming','ready','late','missed']);
-  const list = statuses.length ? statuses.map(({sec,live})=>`
-    <div class="sched-item">
-      <div class="row gap-12">
-        <div class="avatar-sm">${initials(sec.name)}</div>
-        <div>
-          <div class="sec">${sec.name}</div>
-          <div class="meta">${scheduleTimeLabel(live.sched)} • OIC: ${sectionOicName(sec)}</div>
-        </div>
-      </div>
-      <div class="row gap-8" style="align-items:center;">
-        ${canCover.has(live.status) ? `<button class="btn btn-ghost btn-sm" onclick="startGi('${sec.id}', true)" title="Start this section's GI yourself if the assigned OIC is absent today — doesn't change who's normally assigned">Start for OIC</button>` : ''}
-        ${statusPill(live.status)}
-      </div>
-    </div>`).join('') : `<div class="empty-state"><span class="icon">🌿</span>No Ground Improvement scheduled today.</div>`;
-
-  const heroSub = todays.length
-    ? `${todays.length} section${todays.length===1?'':'s'} scheduled for Ground Improvement today.`
-    : `No Ground Improvement is scheduled today.`;
-  return `
-    ${pageHero(heroSub)}
-    <div class="overview-panel">
-      <div class="attn-row ${attnClass}">
-        <div class="attn-ic">${attnIcon}</div>
-        <div>
-          <div class="attn-val">${missed}</div>
-          <div class="attn-label">Missed Today</div>
-        </div>
-        <div class="attn-text">${attnText}</div>
-      </div>
-      <div class="overview-title">Overview — Today</div>
-      <div class="overview-grid">${cardsHtml}</div>
-    </div>
-    <div class="two-col">
-      <div class="card panel">
-        <div class="section-title">Today's Schedule — ${today}</div>
-        ${list}
-      </div>
-      <div class="card panel">
-        <div class="section-title">Recent Notifications</div>
-        ${notifRecentList('admin')}
-      </div>
-    </div>`;
-}
 
 function notifRecentList(scopeUserId){
   const items = notifications.filter(n=>n.userId===scopeUserId).slice(0,6);
@@ -1642,63 +1859,6 @@ function notifRecentList(scopeUserId){
 function notifIcon(type){ return {success:'✅', warn:'⚠️', error:'❌', info:'🔔'}[type] || '🔔'; }
 
 /* ================= ADMIN: SCHEDULES ================= */
-function buildScheduleRows(){
-  const q = scheduleSearchQuery.trim().toLowerCase();
-  let list = q ? schedules.filter(sc=>sectionName(sc.sectionId).toLowerCase().includes(q) || sc.day.toLowerCase().includes(q)) : schedules.slice();
-  const yearOf = sc => { const sec = sections.find(s=>s.id===sc.sectionId); return sec ? sec.year : 999; };
-  const DAY_ORDER = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-  list = list.slice().sort((a,b)=>{
-    if(scheduleSortBy==='year') return yearOf(a)-yearOf(b) || sectionName(a.sectionId).localeCompare(sectionName(b.sectionId));
-    if(scheduleSortBy==='section') return sectionName(a.sectionId).localeCompare(sectionName(b.sectionId));
-    if(scheduleSortBy==='day') return DAY_ORDER.indexOf(a.day)-DAY_ORDER.indexOf(b.day) || sectionName(a.sectionId).localeCompare(sectionName(b.sectionId));
-    return 0;
-  });
-  if(!list.length) return `<tr><td colspan="6"><div class="empty-state">No schedules match "${scheduleSearchQuery}".</div></td></tr>`;
-  return list.map(sc=>`
-    <tr>
-      <td><b>${sectionName(sc.sectionId)}</b></td>
-      <td>${sc.day}</td>
-      <td>${scheduleTimeLabel(sc)}</td>
-      <td>${sc.duration} min</td>
-      <td>${sc.active ? '<span class="pill pill-completed">Active</span>' : '<span class="pill pill-cancelled">Disabled</span>'}</td>
-      <td>
-        <div class="row gap-8">
-          <button class="btn btn-ghost btn-sm" onclick="openScheduleModal('${sc.id}')">Edit</button>
-          <button class="btn btn-sm ${sc.active?'btn-danger':'btn-amber'}" onclick="toggleSchedule('${sc.id}')">${sc.active?'Disable':'Enable'}</button>
-          <button class="btn btn-sm btn-danger" onclick="confirmDeleteSchedule('${sc.id}')">Delete</button>
-        </div>
-      </td>
-    </tr>`).join('');
-}
-function filterSchedules(v){
-  scheduleSearchQuery = v;
-  const tbody = document.getElementById('schedules-tbody');
-  if(tbody) tbody.innerHTML = buildScheduleRows();
-}
-function sortSchedules(v){
-  scheduleSortBy = v;
-  const tbody = document.getElementById('schedules-tbody');
-  if(tbody) tbody.innerHTML = buildScheduleRows();
-}
-function renderAdminSchedules(){
-  return `
-    <div class="row between" style="margin-bottom:16px;">
-      <div class="section-title" style="margin:0;">All Schedules (${schedules.length})</div>
-      <button class="btn btn-primary" onclick="openScheduleModal(null)">+ Add Schedule</button>
-    </div>
-    <div class="toolbar">
-      <input class="search-input" placeholder="Search by section or day…" value="${scheduleSearchQuery}" oninput="filterSchedules(this.value)">
-      <select class="select-input" onchange="sortSchedules(this.value)">
-        <option value="year" ${scheduleSortBy==='year'?'selected':''}>Sort: Year Level</option>
-        <option value="section" ${scheduleSortBy==='section'?'selected':''}>Sort: Section Name</option>
-        <option value="day" ${scheduleSortBy==='day'?'selected':''}>Sort: Day</option>
-      </select>
-    </div>
-    <div class="card table-scroll"><table>
-      <thead><tr><th>Section</th><th>Day</th><th>Time</th><th>Duration</th><th>Status</th><th>Actions</th></tr></thead>
-      <tbody id="schedules-tbody">${buildScheduleRows()}</tbody>
-    </table></div>`;
-}
 function confirmDeleteSchedule(id){
   const sc = schedules.find(s=>s.id===id);
   if(!sc) return;
@@ -1791,7 +1951,9 @@ async function saveSchedule(id){
       const sc = schedules.find(s=>s.id===id);
       await fsUpdateDoc(fsDoc(db,'schedules',id), {day,start,end,duration,note,recurring});
       pushAudit(currentUser.name, 'Schedule Edited', `${sectionName(sc.sectionId)} schedule updated.`);
+      const editConf = findConflicts({id, sectionId:sc.sectionId, day, start, end, duration, active:sc.active}, schedules);
       closeModal(); toast('Schedule saved.', 'success');
+      warnConflicts(editConf.length ? editConf.map(x=>sectionName(x.sectionId)).concat(sectionName(sc.sectionId)) : []);
     } else {
       const checked = Array.from(document.querySelectorAll('.m-section-cb:checked')).map(cb=>cb.value);
       if(!checked.length){
@@ -1807,12 +1969,16 @@ async function saveSchedule(id){
         batch.set(ref, {sectionId, day, start, end, duration, active:true, recurring, note});
       });
       await batch.commit();
+      const newOnes = checked.map(sid=>({id:'new_'+sid, sectionId:sid, day, start, end, duration, active:true}));
+      const confNames = [];
+      newOnes.forEach(n=>findConflicts(n, schedules.concat(newOnes)).forEach(o=>{ confNames.push(sectionName(n.sectionId), sectionName(o.sectionId)); }));
       const summary = checked.length===1
         ? `${sectionName(checked[0])} — ${day} ${scheduleTimeLabel({start,end,note})}`
         : `${checked.length} sections — ${day} ${scheduleTimeLabel({start,end,note})}`;
       pushAudit(currentUser.name, 'Schedule Created', summary);
       closeModal();
       toast(checked.length===1 ? 'Schedule saved.' : `${checked.length} schedules created.`, 'success');
+      warnConflicts(confNames);
     }
   }catch(err){
     console.error('[DATABASE] saveSchedule', err.code, err.message);
@@ -1822,42 +1988,6 @@ async function saveSchedule(id){
 }
 
 /* ================= ADMIN: SECTIONS ================= */
-function buildSectionRows(){
-  const q = sectionSearchQuery.trim().toLowerCase();
-  let filtered = q ? sections.filter(sec=>sec.name.toLowerCase().includes(q) || sectionOicName(sec).toLowerCase().includes(q)) : sections.slice();
-  filtered = filtered.slice().sort((a,b)=>{
-    if(sectionSortBy==='year') return a.year-b.year || a.name.localeCompare(b.name);
-    if(sectionSortBy==='name') return a.name.localeCompare(b.name);
-    if(sectionSortBy==='oic') return sectionOicName(a).localeCompare(sectionOicName(b)) || a.name.localeCompare(b.name);
-    return 0;
-  });
-  if(!filtered.length) return `<tr><td colspan="6"><div class="empty-state">No sections match "${sectionSearchQuery}".</div></td></tr>`;
-  return filtered.map(sec=>{
-    const sched = scheduleFor(sec.id);
-    return `<tr>
-      <td><b>${sec.name}</b></td>
-      <td>Year ${sec.year}</td>
-      <td>${sectionOicName(sec)}</td>
-      <td>${sched?`${sched.day} · ${scheduleTimeLabel(sched)}`:'—'}</td>
-      <td>${sec.active?'<span class="pill pill-completed">Active</span>':'<span class="pill pill-cancelled">Inactive</span>'}</td>
-      <td><div class="row gap-8">
-        <button class="btn btn-ghost btn-sm" onclick="openSectionModal('${sec.id}')">Edit</button>
-        <button class="btn btn-sm ${sec.active?'btn-danger':'btn-amber'}" onclick="toggleSection('${sec.id}')">${sec.active?'Disable':'Enable'}</button>
-        <button class="btn btn-sm btn-danger" onclick="confirmDeleteSection('${sec.id}')">Delete</button>
-      </div></td>
-    </tr>`;
-  }).join('');
-}
-function filterSections(v){
-  sectionSearchQuery = v;
-  const tbody = document.getElementById('sections-tbody');
-  if(tbody) tbody.innerHTML = buildSectionRows();
-}
-function sortSections(v){
-  sectionSortBy = v;
-  const tbody = document.getElementById('sections-tbody');
-  if(tbody) tbody.innerHTML = buildSectionRows();
-}
 function confirmDeleteSection(id){
   const sec = sections.find(s=>s.id===id);
   if(!sec) return;
@@ -1891,25 +2021,6 @@ async function deleteSection(id){
     toast('Could not delete section. Check your connection and try again.', 'error');
     if(deleteBtn){ deleteBtn.disabled = false; deleteBtn.textContent = 'Delete Section'; }
   }
-}
-function renderAdminSections(){
-  return `
-    <div class="row between" style="margin-bottom:16px;">
-      <div class="section-title" style="margin:0;">Sections (${sections.length})</div>
-      <button class="btn btn-primary" onclick="openSectionModal(null)">+ Add Section</button>
-    </div>
-    <div class="toolbar">
-      <input class="search-input" placeholder="Search by section or OIC…" value="${sectionSearchQuery}" oninput="filterSections(this.value)">
-      <select class="select-input" onchange="sortSections(this.value)">
-        <option value="year" ${sectionSortBy==='year'?'selected':''}>Sort: Year Level</option>
-        <option value="name" ${sectionSortBy==='name'?'selected':''}>Sort: Section Name</option>
-        <option value="oic" ${sectionSortBy==='oic'?'selected':''}>Sort: OIC Name</option>
-      </select>
-    </div>
-    <div class="card table-scroll"><table>
-      <thead><tr><th>Section</th><th>Year Level</th><th>OIC</th><th>Schedule</th><th>Status</th><th>Actions</th></tr></thead>
-      <tbody id="sections-tbody">${buildSectionRows()}</tbody>
-    </table></div>`;
 }
 async function toggleSection(id){
   const s = sections.find(x=>x.id===id);
@@ -2073,21 +2184,28 @@ function renderHistory(){
   }
   const f = activeFilters.history;
   if(f.section) list = list.filter(s=>s.sectionId===f.section);
-  if(f.status) list = list.filter(s=>s.status===f.status);
+  if(f.status==='done') list = list.filter(s=>['completed','late-completed'].includes(s.status));
+  else if(f.status) list = list.filter(s=>s.status===f.status);
+  if(f.oic) list = list.filter(s=>s.oicId===f.oic);
   if(f.date) list = list.filter(s=>s.date===f.date);
   list.sort((a,b)=>b.date.localeCompare(a.date));
 
+  const histAny = f.section || f.status || f.oic || f.date;
   const filterBar = currentUser.role!=='student' ? `
     <div class="filters-row">
-      <select onchange="activeFilters.history.section=this.value; render();">
+      <select aria-label="Filter by section" onchange="activeFilters.history.section=this.value; render();">
         <option value="">All Sections</option>
-        ${sections.map(s=>`<option value="${s.id}" ${f.section===s.id?'selected':''}>${s.name}</option>`).join('')}
+        ${sections.map(s=>`<option value="${s.id}" ${f.section===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}
       </select>
-      <select onchange="activeFilters.history.status=this.value; render();">
-        <option value="">All Statuses</option>
-        ${['completed','late-completed','missed','cancelled'].map(st=>`<option value="${st}" ${f.status===st?'selected':''}>${st.replace('-',' ')}</option>`).join('')}
+      ${currentUser.role==='admin' ? `<select aria-label="Filter by OIC" onchange="activeFilters.history.oic=this.value; render();">
+        <option value="">All OICs</option>
+        ${users.filter(u=>u.role==='oic').map(u=>`<option value="${u.id}" ${f.oic===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}
+      </select>` : ''}
+      <select aria-label="Filter by status" onchange="activeFilters.history.status=this.value; render();">
+        ${[['','All Statuses'],['done','Completed (all)'],['completed','Completed on time'],['late-completed','Completed late'],['missed','Missed'],['cancelled','Cancelled']].map(([v,l])=>`<option value="${v}" ${f.status===v?'selected':''}>${l}</option>`).join('')}
       </select>
-      <input type="date" value="${f.date}" onchange="activeFilters.history.date=this.value; render();">
+      <input type="date" aria-label="Filter by date" value="${f.date}" onchange="activeFilters.history.date=this.value; render();">
+      ${histAny ? `<button class="btn btn-ghost btn-sm" onclick="activeFilters.history={section:'',status:'',oic:'',date:''}; render();">Clear filters</button>` : ''}
       <button class="btn btn-ghost btn-sm" onclick="exportHistoryCSV()">⬇ Export CSV</button>
     </div>` : '';
 
@@ -2136,7 +2254,7 @@ function renderReports(){
   const worstOffenders = perSection.filter(p=>p.missed>0).slice(0,3);
   const today = sessions.filter(s=>s.date===todayStr());
   const dToday = {
-    scheduled: sections.filter(s=>{const sc=scheduleFor(s.id); return sc && sc.active && sc.day===DAY_NAMES[new Date().getDay()];}).length,
+    scheduled: sections.filter(s=>{const sc=scheduleFor(s.id); return sc && sc.active && sc.day===DAY_NAMES[todayDow()];}).length,
     completed: today.filter(s=>['completed','late-completed'].includes(s.status)).length,
     missed: today.filter(s=>s.status==='missed').length,
     cancelled: today.filter(s=>s.status==='cancelled').length,
@@ -2210,11 +2328,12 @@ function showCalDay(d, month, year){
   const dateObj = new Date(year, month, d);
   const dayName = DAY_NAMES[dateObj.getDay()];
   const matches = schedules.filter(s=>s.active && s.day===dayName);
-  const dateStr = dateObj.toISOString().slice(0,10);
+  const dateStr = localDateStr(dateObj);
   const html = matches.length ? matches.map(sc=>{
     const sess = sessions.find(s=>s.sectionId===sc.sectionId && s.date===dateStr);
-    const status = sess ? sess.status : (dateObj < new Date(new Date().toDateString()) ? 'missed' : 'upcoming');
     const sec = sections.find(s=>s.id===sc.sectionId);
+    const todayS = todayStr();
+    const status = sess ? sess.status : (dateStr===todayS && sec ? liveStatus(sec).status : (dateStr<todayS ? 'missed' : 'upcoming'));
     return `<div class="sched-item"><div><div class="sec">${sec?sec.name:'—'}</div><div class="meta">${scheduleTimeLabel(sc)} • OIC: ${sec?sectionOicName(sec):'—'}</div></div>${statusPill(status)}</div>`;
   }).join('') : `<div class="empty-state"><span class="icon">🌤️</span>No GI scheduled this day.</div>`;
   $('#cal-day-detail').innerHTML = `<div class="card panel" style="margin-top:14px;"><div class="section-title">${fmtDateFromDate(dateStr)}</div>${html}</div>`;
@@ -2287,30 +2406,6 @@ function myOicSectionIds(){
   return ids;
 }
 function myOicSections(){ const ids = myOicSectionIds(); return sections.filter(s=>ids.has(s.id)); }
-function renderOicHome(){
-  const mine = myOicSections();
-  if(!mine.length) return pageHero('No section is assigned to you yet.') +
-    `<div class="card panel"><div class="empty-state"><span class="icon">🗂️</span>No section is currently assigned to you.</div></div>`;
-  const rows = mine.map(sec=>({sec, live:liveStatus(sec)}));
-  const needNow = rows.filter(r=>['ready','ongoing','late'].includes(r.live.status)).length;
-  const sub = needNow
-    ? `${needNow} section${needNow===1?'':'s'} ${needNow===1?'needs':'need'} your attention right now.`
-    : `You're the Officer in Charge of ${mine.length} section${mine.length===1?'':'s'}.`;
-  const cards = rows.map(({sec,live})=>{
-    const day = live.sched ? live.sched.day : '—';
-    const time = live.sched ? scheduleTimeLabel(live.sched) : 'Not set yet';
-    const length = live.sched ? `${live.sched.duration} min` : '—';
-    return `<div class="card sec-card" onclick="navigate('oic-gi')">
-      <div class="row between gap-12">
-        <div><div class="sec-name">${sec.name}</div><div class="sec-sub">Year ${sec.year}</div></div>
-        ${statusPill(live.status)}
-      </div>
-      <div class="sec-meta"><div><span>Day</span><b>${day}</b></div><div><span>Time</span><b>${time}</b></div><div><span>Length</span><b>${length}</b></div></div>
-      <div class="sec-link">Open GI timer →</div>
-    </div>`;
-  }).join('');
-  return pageHero(sub) + `<div class="sec-grid">${cards}</div>`;
-}
 
 function renderOicSchedule(){
   const mine = myOicSections();
@@ -2535,6 +2630,795 @@ function renderNotifDot(){
   const dot = $('#notif-dot');
   if(dot) dot.style.display = unread ? 'block':'none';
 }
+/* =====================================================================
+   v3 — timezone-safe dates, analytics engine, charts, dashboards,
+   section + schedule cards. Everything below reads the same real arrays
+   the rest of the app uses (sections, schedules, sessions, users) — no
+   sample data anywhere.
+   ===================================================================== */
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ---------- dates: everything is computed in the app timezone (TZ), never the device's or UTC ---------- */
+function dParse(s){ const [y,m,d]=s.split('-').map(Number); return new Date(Date.UTC(y,m-1,d)); }
+function dFmt(dt){ return dt.toISOString().slice(0,10); }
+function dAdd(s,n){ const x=dParse(s); x.setUTCDate(x.getUTCDate()+n); return dFmt(x); }
+function dDow(s){ return dParse(s).getUTCDay(); }
+function todayDow(){ return dDow(todayStr()); }
+function weekStart(s){ return dAdd(s, -((dDow(s)+6)%7)); }            // Monday
+function monthStart(s){ return s.slice(0,8)+'01'; }
+function monthEnd(s){ const [y,m]=s.split('-').map(Number); return dFmt(new Date(Date.UTC(y,m,0))); }
+function localDateStr(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function tzOffsetMs(date){
+  const parts = new Intl.DateTimeFormat('en-US',{timeZone:TZ, hourCycle:'h23', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit'}).formatToParts(date);
+  const o = {}; parts.forEach(p=>{ o[p.type]=p.value; });
+  return Date.UTC(o.year, o.month-1, o.day, o.hour, o.minute, o.second) - Math.floor(date.getTime()/1000)*1000;
+}
+function zonedMs(dateStr, hhmm){            // "2026-12-04" + "10:30" in TZ -> real timestamp
+  const [y,m,d] = dateStr.split('-').map(Number), [h,mi] = hhmm.split(':').map(Number);
+  const guess = Date.UTC(y,m-1,d,h,mi);
+  return guess - tzOffsetMs(new Date(guess));
+}
+function shortDate(s){ return dParse(s).toLocaleDateString('en-US',{month:'short', day:'numeric', timeZone:'UTC'}); }
+function longDate(s){ return dParse(s).toLocaleDateString('en-US',{weekday:'short', month:'short', day:'numeric', timeZone:'UTC'}); }
+const DOW_SHORT = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+/* ---------- small UI icons ---------- */
+const UI_ICONS = {
+  dots:  '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>',
+  edit:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="10" y1="9" x2="10" y2="15"/><line x1="14" y1="9" x2="14" y2="15"/></svg>',
+  play:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="10 8.5 16 12 10 15.5"/></svg>',
+  bars:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"/><rect x="6" y="11" width="3" height="7"/><rect x="11" y="6" width="3" height="12"/><rect x="16" y="9" width="3" height="9"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  filter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.5 10 19 14 21 14 12.5 22 3"/></svg>',
+  mail:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>',
+  lock:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+};
+
+/* ---------- analytics state (UI selections only — never data) ---------- */
+const DASH = {
+  period:'month',            // donut, section + OIC charts
+  year:'', section:'', oic:'', status:'',   // admin filters
+  week:'this',               // weekly chart: this | last | month
+  trend:30,                  // trend chart: 7 | 30 | 90
+  secSort:'scheduled', oicSort:'scheduled',
+  showAllSec:false, showAllOic:false,
+  filtersOpen:false
+};
+const PERIODS = [['this-week','This week'],['last-week','Last week'],['month','This month'],['30d','Last 30 days'],['90d','Last 90 days'],['all','All time']];
+const STATUS_META = {
+  completed:{label:'Completed', cls:'done'},
+  upcoming: {label:'Upcoming',  cls:'up'},
+  ongoing:  {label:'Ongoing',   cls:'ong'},
+  missed:   {label:'Missed',    cls:'miss'}
+};
+const STATUS_ORDER = ['completed','upcoming','ongoing','missed'];
+function periodLabel(k){ const p = PERIODS.find(x=>x[0]===k); return p ? p[1] : ''; }
+function periodRange(key){
+  const t = todayStr(), ws = weekStart(t);
+  switch(key){
+    case 'this-week': return [ws, dAdd(ws,6)];
+    case 'last-week': return [dAdd(ws,-7), dAdd(ws,-1)];
+    case 'month':     return [monthStart(t), monthEnd(t)];
+    case '30d':       return [dAdd(t,-29), t];
+    case '90d':       return [dAdd(t,-89), t];
+    case 'all': { const ds = sessions.map(s=>s.date).filter(Boolean).sort(); return [ds[0]||t, t]; }
+  }
+  return [t,t];
+}
+
+/* ---------- the activity model ----------
+   An "activity" is one Ground Improvement slot for one section on one date:
+   - every recorded session (completed / late-completed / ongoing / missed)
+   - plus today's and future slots from ACTIVE schedules that have no session yet:
+     "upcoming", or "missed" once the grace period has elapsed (same rule the app uses)
+   Past dates only count recorded sessions: the app has no record of what *should*
+   have happened before a schedule existed, so it never invents misses. */
+function normStatus(s){ return s==='late-completed' ? 'completed' : s; }
+function buildRecords(startStr, endStr, scope){
+  const today = todayStr();
+  const secById = new Map(sections.map(s=>[s.id,s]));
+  const recs = [], taken = new Set();
+  sessions.forEach(s=>{
+    if(!s.date || s.date<startStr || s.date>endStr) return;
+    if(scope && !scope.has(s.sectionId)) return;
+    taken.add(s.sectionId+'|'+s.date);
+    const st = normStatus(s.status);
+    if(st==='cancelled') return;
+    const sec = secById.get(s.sectionId);
+    recs.push({date:s.date, sectionId:s.sectionId, oicId:s.oicId||(sec&&sec.oicId)||null,
+      oicName:s.oicName||(sec&&sec.oicName)||'Unassigned', year:sec?sec.year:null, status:st, kind:'session', session:s});
+  });
+  if(endStr >= today){
+    const from = startStr > today ? startStr : today;
+    for(let d=from; d<=endStr; d=dAdd(d,1)){
+      const dayName = DAY_NAMES[dDow(d)];
+      schedules.forEach(sc=>{
+        if(!sc.active || sc.day!==dayName) return;
+        const sec = secById.get(sc.sectionId);
+        if(!sec || !sec.active) return;
+        if(scope && !scope.has(sec.id)) return;
+        if(taken.has(sec.id+'|'+d)) return;
+        let st = 'upcoming';
+        if(d===today){
+          const live = liveStatus(sec);
+          if(live.status==='missed-pending') st = 'missed';
+          else if(!['upcoming','ready','late'].includes(live.status)) return;
+        }
+        recs.push({date:d, sectionId:sec.id, oicId:sec.oicId||null, oicName:sec.oicName||'Unassigned',
+          year:sec.year, status:st, kind:'slot', sched:sc, live:(d===today?liveStatus(sec):null)});
+      });
+    }
+  }
+  return recs;
+}
+function applyFilters(recs, f){
+  return recs.filter(r=>
+    (!f.year || String(r.year)===String(f.year)) &&
+    (!f.section || r.sectionId===f.section) &&
+    (!f.oic || r.oicId===f.oic) &&
+    (!f.status || r.status===f.status));
+}
+function tally(recs){
+  const t = {total:0, completed:0, upcoming:0, ongoing:0, missed:0};
+  recs.forEach(r=>{ t[r.status] = (t[r.status]||0)+1; t.total++; });
+  return t;
+}
+function dashCtx(){
+  const isOic = currentUser.role==='oic';
+  return {
+    isOic,
+    scope: isOic ? myOicSectionIds() : null,
+    f: isOic ? {year:'',section:'',oic:'',status:''} : {year:DASH.year, section:DASH.section, oic:DASH.oic, status:DASH.status}
+  };
+}
+function isDataLoading(){
+  if(!dataReady.sections || !dataReady.schedules || !dataReady.sessions) return true;
+  return currentUser.role==='admin' && !dataReady.users;
+}
+
+/* ---------- KPI cards ---------- */
+function filtGo(){   // keep the admin's section/OIC filters when jumping from a chart to the records
+  const ctx = dashCtx(); let q = '';
+  if(!ctx.isOic){ if(DASH.section) q += '&section='+encodeURIComponent(DASH.section); if(DASH.oic) q += '&oic='+encodeURIComponent(DASH.oic); }
+  return q;
+}
+function trendChip(delta, goodWhenUp, lbl){
+  if(delta===0) return `<span class="kpi-trend" title="Same as last ${lbl}">±0 <small>vs ${lbl}</small></span>`;
+  const up = delta>0, good = goodWhenUp===null ? null : (up===goodWhenUp);
+  return `<span class="kpi-trend ${good===null?'':(good?'good':'bad')}" title="Compared with last ${lbl}">${up?'▲':'▼'} ${Math.abs(delta)} <small>vs ${lbl}</small></span>`;
+}
+function kpiCard(o){
+  const has = o.value>0 ? ' has' : '';
+  return `<button type="button" class="kpi t-${o.tone}${has}${o.alert?' alert':''}" data-go="${esc(o.go)}" aria-label="${esc(o.label)}: ${o.value}. Open records.">
+    <div class="kpi-top"><span class="kpi-ic">${o.icon}</span>${o.trend||''}</div>
+    <div class="kpi-val">${o.value}</div><div class="kpi-label">${esc(o.label)}</div></button>`;
+}
+function kpiRow(ctx){
+  const today = todayStr(), lw = dAdd(today,-7), lwl = DAY_NAMES[dDow(lw)].slice(0,3);
+  const t = tally(buildRecords(today, today, ctx.scope));
+  const l = tally(buildRecords(lw, lw, ctx.scope));
+  const hasLw = l.total>0;
+  const secCount = ctx.scope ? sections.filter(s=>ctx.scope.has(s.id)).length : sections.length;
+  const cards = [];
+  if(ctx.isOic){
+    cards.push(kpiCard({tone:'brand', icon:DASH_ICONS.sections, value:secCount, label:'Assigned Sections', go:'to=mysections'}));
+  } else {
+    cards.push(kpiCard({tone:'brand', icon:DASH_ICONS.sections, value:secCount, label:'Total Sections', go:'to=sections'}));
+    cards.push(kpiCard({tone:'blue', icon:DASH_ICONS.oics, value:users.filter(u=>u.role==='oic').length, label:'Total OICs', go:'to=users'}));
+  }
+  cards.push(kpiCard({tone:'blue', icon:DASH_ICONS.scheduled, value:t.total, label:'GI Scheduled Today', go:'to=schedules&day='+DAY_NAMES[dDow(today)],
+    trend: hasLw ? trendChip(t.total-l.total, null, lwl) : ''}));
+  cards.push(kpiCard({tone:'amber', icon:DASH_ICONS.ongoing, value:t.ongoing, label:'Ongoing Activities', go:'to=ongoing'}));
+  cards.push(kpiCard({tone:'green', icon:DASH_ICONS.completed, value:t.completed, label:'Completed Today', go:'status=done&date='+today+filtGo(),
+    trend: hasLw ? trendChip(t.completed-l.completed, true, lwl) : ''}));
+  cards.push(kpiCard({tone:'red', icon:DASH_ICONS.missed, value:t.missed, label:'Missed Today', go:'status=missed&date='+today+filtGo(), alert:t.missed>0,
+    trend: hasLw ? trendChip(t.missed-l.missed, false, lwl) : ''}));
+  return {html:`<div class="kpi-grid ${ctx.isOic?'five':''}">${cards.join('')}</div>`, t};
+}
+
+/* ---------- chart plumbing ---------- */
+function chartEmpty(msg){
+  return `<div class="chart-empty">${UI_ICONS.bars}<div>${esc(msg)}</div><small>Activity appears here as Ground Improvement sessions are scheduled and completed.</small></div>`;
+}
+function niceScale(maxV){
+  if(maxV<=4) return {max:4, step:1};
+  const raw = maxV/4, pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  let step = pow;
+  for(const m of [1,2,5,10]){ if(raw<=m*pow){ step=m*pow; break; } }
+  return {max:step*Math.ceil(maxV/step), step};
+}
+function percents(counts){          // largest-remainder rounding so the shown % always add up to 100
+  const total = counts.reduce((a,b)=>a+b,0);
+  if(!total) return counts.map(()=>0);
+  const raw = counts.map(c=>c/total*100), fl = raw.map(Math.floor);
+  let left = 100 - fl.reduce((a,b)=>a+b,0);
+  raw.map((r,i)=>[r-fl[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([_,i])=>{ if(left>0){ fl[i]++; left--; } });
+  return fl;
+}
+function tipAttr(html){ return `data-tip="${esc(html)}"`; }
+function goAttr(qs){ return qs ? `data-go="${esc(qs)}" role="button" tabindex="0"` : ''; }
+function seg(options, current, fn){
+  return `<div class="seg" role="group">${options.map(([v,l])=>`<button type="button" class="${String(v)===String(current)?'on':''}" aria-pressed="${String(v)===String(current)}" onclick="${fn}('${v}')">${l}</button>`).join('')}</div>`;
+}
+function chartCard(o){
+  return `<section class="card chart-card" aria-labelledby="ct-${o.id}">
+    <div class="chart-head"><div><h3 class="chart-title" id="ct-${o.id}">${o.title}</h3><div class="chart-sub">${o.sub||''}</div></div>${o.controls||''}</div>
+    <div class="chart-box" data-chart="${o.id}"><div class="skeleton sk-chart"></div></div>${o.legend||''}</section>`;
+}
+function legendHTML(items){ return `<div class="legend">${items.map(([cls,l])=>`<span><i class="b-${cls}"></i>${l}</span>`).join('')}</div>`; }
+
+/* ---- A. weekly activity: grouped columns (comparison, few categories) ---- */
+function weeklyData(ctx){
+  const key = DASH.week==='this' ? 'this-week' : DASH.week==='last' ? 'last-week' : 'month';
+  const [s,e] = periodRange(key);
+  const recs = applyFilters(buildRecords(s,e,ctx.scope), ctx.f);
+  const by = Array.from({length:7}, ()=>({total:0, completed:0, missed:0}));
+  recs.forEach(r=>{ const b = by[(dDow(r.date)+6)%7]; b.total++; if(r.status==='completed') b.completed++; if(r.status==='missed') b.missed++; });
+  const showSun = by[6].total>0, n = showSun ? 7 : 6;
+  const days = by.slice(0,n).map((b,i)=>({...b, label:DOW_SHORT[i], date: key==='month' ? null : dAdd(s,i)}));
+  const label = key==='month' ? `${shortDate(s)} – ${shortDate(e)} · totals by weekday` : `${shortDate(s)} – ${shortDate(e)}`;
+  return {days, total:recs.length, max:Math.max(0,...days.map(d=>d.total)), label, key};
+}
+function chartWeekly(W){
+  const ctx = dashCtx(), d = weeklyData(ctx);
+  if(!d.total) return chartEmpty('No Ground Improvement activity for this period.');
+  const H=244, ml=44, mr=8, mt=10, mb=52, iw=W-ml-mr, ih=H-mt-mb, n=d.days.length, gw=iw/n;
+  const sc = niceScale(d.max), y = v=>mt+ih-(v/sc.max)*ih;
+  let g = '';
+  for(let v=0; v<=sc.max; v+=sc.step){ g += `<line class="${v===0?'ch-base':'ch-grid'}" x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}"/><text class="ch-axis" x="${ml-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`; }
+  const bw = Math.max(6, Math.min(24, gw*0.74/3 - 2)), group = bw*3+4;
+  const series = [['total','sched','Scheduled'],['completed','done','Completed'],['missed','miss','Missed']];
+  let bars = '', labels = '';
+  d.days.forEach((day,i)=>{
+    const x0 = ml+gw*i, gx = x0+(gw-group)/2;
+    const dayTip = `<b>${day.date?longDate(day.date):day.label}</b><br>Scheduled: ${day.total}<br>Completed: ${day.completed}<br>Missed: ${day.missed}`;
+    bars += `<rect class="ch-hit" x="${x0}" y="${mt}" width="${gw}" height="${ih}" ${tipAttr(dayTip)}/>`;
+    series.forEach(([k,cls,lab],j)=>{
+      const v = day[k]; if(!v) return;
+      const h = Math.max(3,(v/sc.max)*ih), bx = gx + j*(bw+2);
+      const go = (k==='completed' ? 'status=done' : k==='missed' ? 'status=missed' : 'status=') + (day.date?'&date='+day.date:'') + filtGo();
+      bars += `<rect class="ch-bar f-${cls}" x="${bx}" y="${mt+ih-h}" width="${bw}" height="${h}" rx="4" ${tipAttr(`<b>${day.date?longDate(day.date):day.label}</b><br>${lab}: ${v}`)} ${goAttr(go)} aria-label="${day.label} ${lab}: ${v}"/>`;
+    });
+    labels += `<text class="ch-axis strong" x="${x0+gw/2}" y="${mt+ih+17}" text-anchor="middle">${day.label}</text>`;
+    if(day.date && gw>=46) labels += `<text class="ch-axis" x="${x0+gw/2}" y="${mt+ih+31}" text-anchor="middle">${shortDate(day.date)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Weekly Ground Improvement activity: scheduled, completed and missed by day. ${d.total} activities in total.">
+    ${g}${bars}${labels}
+    <text class="ch-title" transform="translate(11 ${mt+ih/2}) rotate(-90)" text-anchor="middle">Activities</text>
+    <text class="ch-title" x="${ml+iw/2}" y="${H-4}" text-anchor="middle">${d.key==='month'?'Day of week (month total)':'Day of week'}</text></svg>`;
+}
+
+/* ---- B. status distribution: donut (composition, share of a total) ---- */
+function statusCounts(ctx){
+  const [s,e] = periodRange(DASH.period);
+  return tally(applyFilters(buildRecords(s,e,ctx.scope), ctx.f));
+}
+function chartStatus(W){
+  const ctx = dashCtx(), t = statusCounts(ctx);
+  const counts = STATUS_ORDER.map(k=>t[k]||0), total = counts.reduce((a,b)=>a+b,0);
+  if(!total) return chartEmpty(`No activity for ${periodLabel(DASH.period).toLowerCase()}.`);
+  const pc = percents(counts);
+  const size = Math.min(190, Math.max(150, W-24)), r = size/2-20, C = 2*Math.PI*r, cx = size/2;
+  const nz = counts.filter(c=>c>0).length, gap = nz>1 ? 3 : 0;
+  let acc = 0, arcs = '';
+  STATUS_ORDER.forEach((k,i)=>{
+    const c = counts[i]; if(!c) return;
+    const frac = c/total, len = Math.max(1, frac*C-gap);
+    const go = k==='completed' ? 'status=done' : k==='missed' ? 'status=missed' : k==='upcoming' ? 'to=schedules' : 'to=ongoing';
+    arcs += `<circle class="ch-seg s-${STATUS_META[k].cls}" cx="${cx}" cy="${cx}" r="${r}" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-acc}" transform="rotate(-90 ${cx} ${cx})" ${tipAttr(`<b>${STATUS_META[k].label}</b><br>${c} of ${total} (${pc[i]}%)`)} ${goAttr(go+filtGo())} aria-label="${STATUS_META[k].label}: ${c}"/>`;
+    acc += frac*C;
+  });
+  const legend = STATUS_ORDER.map((k,i)=>{
+    const go = k==='completed' ? 'status=done' : k==='missed' ? 'status=missed' : k==='upcoming' ? 'to=schedules' : 'to=ongoing';
+    return `<li><button type="button" data-go="${esc(go+filtGo())}"><i class="b-${STATUS_META[k].cls}"></i><span>${STATUS_META[k].label}</span><b>${counts[i]}</b><small>${pc[i]}%</small></button></li>`;
+  }).join('');
+  return `<div class="donut-wrap"><svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="Status distribution of ${total} activities">
+    <circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--panel-2)" stroke-width="24"/>${arcs}
+    <text class="ch-donut-num" x="${cx}" y="${cx+6}" text-anchor="middle">${total}</text>
+    <text class="ch-donut-lbl" x="${cx}" y="${cx+24}" text-anchor="middle">activities</text></svg>
+    <ul class="donut-legend">${legend}</ul></div>`;
+}
+
+/* ---- C. daily trend: line chart (change over time, many periods) ---- */
+function trendData(ctx){
+  const t = todayStr(), n = DASH.trend, start = dAdd(t,-(n-1));
+  const recs = applyFilters(buildRecords(start, t, ctx.scope), ctx.f);
+  const map = {}; recs.forEach(r=>{ (map[r.date] = map[r.date] || {total:0, completed:0, missed:0}); const b = map[r.date]; b.total++; if(r.status==='completed') b.completed++; if(r.status==='missed') b.missed++; });
+  const days = []; for(let i=0;i<n;i++){ const d = dAdd(start,i); days.push({date:d, ...(map[d]||{total:0, completed:0, missed:0})}); }
+  return {days, total:recs.length, start, end:t};
+}
+function chartTrend(W){
+  const ctx = dashCtx(), d = trendData(ctx);
+  if(!d.total) return chartEmpty(`No activity in the last ${DASH.trend} days.`);
+  const H=232, ml=44, mr=12, mt=12, mb=52, iw=W-ml-mr, ih=H-mt-mb, n=d.days.length, step = n>1 ? iw/(n-1) : iw;
+  const maxV = Math.max(...d.days.map(x=>x.total)), sc = niceScale(maxV);
+  const X = i=>ml+(n>1?i*step:iw/2), Y = v=>mt+ih-(v/sc.max)*ih;
+  let g = '';
+  for(let v=0; v<=sc.max; v+=sc.step){ g += `<line class="${v===0?'ch-base':'ch-grid'}" x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ch-axis" x="${ml-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`; }
+  const every = Math.max(1, Math.ceil(n/Math.max(2,Math.floor(iw/74))));
+  let xl = ''; d.days.forEach((x,i)=>{ if(i%every===0 || i===n-1) xl += `<text class="ch-axis" x="${X(i)}" y="${mt+ih+17}" text-anchor="${i===0?'start':(i===n-1?'end':'middle')}">${shortDate(x.date)}</text>`; });
+  const line = (k,cls)=>`<polyline class="ch-line s-${cls}" points="${d.days.map((x,i)=>X(i)+','+Y(x[k])).join(' ')}"/>`;
+  let dotSvg = '';
+  if(n<=31) d.days.forEach((x,i)=>{ [['total','sched'],['completed','done'],['missed','miss']].forEach(([k,cls])=>{ if(x[k]) dotSvg += `<circle class="f-${cls}" cx="${X(i)}" cy="${Y(x[k])}" r="2.8"/>`; }); });
+  const cw = n>1 ? step : iw;
+  const hits = d.days.map((x,i)=>`<g class="ch-col"><line class="ch-guide" x1="${X(i)}" x2="${X(i)}" y1="${mt}" y2="${mt+ih}"/><rect class="ch-hit ch-bar" x="${X(i)-cw/2}" y="${mt}" width="${cw}" height="${ih}" ${tipAttr(`<b>${longDate(x.date)}</b><br>Scheduled: ${x.total}<br>Completed: ${x.completed}<br>Missed: ${x.missed}`)} ${x.total? goAttr('date='+x.date+filtGo()) : ''}/></g>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Daily Ground Improvement activity over the last ${n} days. ${d.total} activities.">
+    ${g}${line('total','sched')}${line('completed','done')}${line('missed','miss')}${dotSvg}${xl}${hits}
+    <text class="ch-title" transform="translate(11 ${mt+ih/2}) rotate(-90)" text-anchor="middle">Activities</text>
+    <text class="ch-title" x="${ml+iw/2}" y="${H-4}" text-anchor="middle">Date</text></svg>`;
+}
+
+/* ---- D/E. section + OIC performance: horizontal stacked bars (comparison, many items) ---- */
+function groupedBars(kind){
+  const ctx = dashCtx(), [s,e] = periodRange(DASH.period);
+  const recs = applyFilters(buildRecords(s,e,ctx.scope), ctx.f);
+  const groups = new Map();
+  recs.forEach(r=>{
+    const id = kind==='sections' ? r.sectionId : (r.oicId||'none');
+    if(!groups.has(id)) groups.set(id, {id, counts:{completed:0, upcoming:0, ongoing:0, missed:0}, total:0, oicName:r.oicName, year:r.year});
+    const g = groups.get(id); g.counts[r.status]++; g.total++;
+  });
+  const arr = [...groups.values()].map(g=>{
+    const fin = g.counts.completed + g.counts.missed;
+    return {...g, label: kind==='sections' ? sectionName(g.id) : (g.id==='none'?'Unassigned':(g.oicName||'OIC')), rate: fin ? Math.round(g.counts.completed/fin*100) : -1};
+  });
+  const sortKey = kind==='sections' ? DASH.secSort : DASH.oicSort;
+  arr.sort((a,b)=>{
+    const v = sortKey==='completed' ? b.counts.completed-a.counts.completed : sortKey==='missed' ? b.counts.missed-a.counts.missed : sortKey==='rate' ? b.rate-a.rate : b.total-a.total;
+    return v || b.total-a.total || a.label.localeCompare(b.label);
+  });
+  return arr;
+}
+function chartBars(kind){
+  const arr = groupedBars(kind);
+  if(!arr.length) return chartEmpty(`No activity for ${periodLabel(DASH.period).toLowerCase()}.`);
+  const showAll = kind==='sections' ? DASH.showAllSec : DASH.showAllOic, LIM = 8;
+  const rows = showAll ? arr : arr.slice(0,LIM), max = Math.max(...arr.map(x=>x.total));
+  const html = rows.map(g=>{
+    const param = kind==='sections' ? 'section='+encodeURIComponent(g.id) : 'oic='+encodeURIComponent(g.id);
+    const segs = STATUS_ORDER.map(st=>{
+      const c = g.counts[st]; if(!c) return '';
+      const go = st==='completed' ? 'status=done&'+param : st==='missed' ? 'status=missed&'+param : st==='upcoming' ? 'to=schedules&'+(kind==='sections'?param:'') : '';
+      return `<span class="hseg b-${STATUS_META[st].cls}" style="flex:${c}" ${tipAttr(`<b>${esc(g.label)}</b><br>${STATUS_META[st].label}: ${c} of ${g.total}`)} ${goAttr(go)} aria-label="${esc(g.label)} ${STATUS_META[st].label}: ${c}"></span>`;
+    }).join('');
+    const w = Math.max(8, g.total/max*100);
+    const sub = kind==='sections' && g.year ? `<small>Year ${g.year}</small>` : '';
+    return `<div class="hbar-row" role="listitem"><div class="hbar-name" title="${esc(g.label)}">${esc(g.label)}${sub}</div>
+      <div class="hbar-track"><div class="hbar-fill" style="width:${w}%">${segs}</div></div>
+      <div class="hbar-num" title="Completed out of finished sessions (completed + missed). Upcoming and ongoing are not counted yet."><b>${g.total}</b><small>${g.rate<0?'none finished':g.counts.completed+'/'+(g.counts.completed+g.counts.missed)+' done'}</small></div></div>`;
+  }).join('');
+  const more = arr.length>LIM ? `<button type="button" class="more-link" onclick="setDash('${kind==='sections'?'showAllSec':'showAllOic'}','${showAll?'':'1'}')">${showAll?'Show fewer':'Show all '+arr.length}</button>` : '';
+  return `<div class="hbars" role="list" aria-label="${kind==='sections'?'Section':'Officer in Charge'} activity">${html}</div>${more}`;
+}
+const CHARTS = {
+  weekly: chartWeekly,
+  status: chartStatus,
+  trend: chartTrend,
+  sections: ()=>chartBars('sections'),
+  oics: ()=>chartBars('oics')
+};
+let lastChartW = 0;
+function drawCharts(){
+  hideTip();
+  document.querySelectorAll('.chart-box[data-chart]').forEach(box=>{
+    const fn = CHARTS[box.dataset.chart]; if(!fn) return;
+    const w = Math.max(260, Math.floor(box.clientWidth) || 320);
+    try{ box.innerHTML = fn(w); }
+    catch(err){ console.error('[CHART]', box.dataset.chart, err); box.innerHTML = `<div class="chart-empty">${UI_ICONS.alert}<div>This chart couldn't be drawn.</div></div>`; }
+  });
+  lastChartW = window.innerWidth;
+}
+let _rz; window.addEventListener('resize', ()=>{
+  clearTimeout(_rz);
+  _rz = setTimeout(()=>{ if(window.innerWidth!==lastChartW && document.querySelector('.chart-box[data-chart]')) drawCharts(); }, 150);
+});
+
+/* ---------- tooltip + click-through (works with mouse, touch and keyboard) ---------- */
+let _ptr = 'mouse', _armed = null;
+function tipEl(){ return document.getElementById('chart-tip'); }
+function hideTip(){ const t = tipEl(); if(t) t.style.display='none'; }
+function placeTip(x,y){
+  const t = tipEl(); if(!t) return;
+  const w = t.offsetWidth, h = t.offsetHeight;
+  let left = x+14, top = y-h-12;
+  if(left+w > window.innerWidth-8) left = x-w-14;
+  if(left < 8) left = Math.max(8, Math.min(window.innerWidth-w-8, x-w/2));
+  if(top < 8) top = y+18;
+  t.style.left = left+'px'; t.style.top = top+'px';
+}
+function showTip(el, x, y, hint){
+  const t = tipEl(); if(!t) return;
+  t.innerHTML = el.getAttribute('data-tip') + (hint ? '<div class="tip-hint">Tap again to view records</div>' : '');
+  t.style.display = 'block'; placeTip(x,y);
+}
+document.addEventListener('pointerdown', e=>{ _ptr = e.pointerType || 'mouse'; if(!e.target.closest || !e.target.closest('[data-tip]')){ hideTip(); _armed = null; } }, true);
+document.addEventListener('pointerover', e=>{ if(e.pointerType==='touch') return; const el = e.target.closest && e.target.closest('[data-tip]'); if(el) showTip(el, e.clientX, e.clientY); });
+document.addEventListener('pointermove', e=>{ if(e.pointerType==='touch') return; const t = tipEl(); if(t && t.style.display==='block'){ if(e.target.closest && e.target.closest('[data-tip]')) placeTip(e.clientX, e.clientY); else hideTip(); } });
+document.addEventListener('pointerout', e=>{ if(e.pointerType==='touch') return; const to = e.relatedTarget; if(!to || !to.closest || !to.closest('[data-tip]')) hideTip(); });
+document.addEventListener('focusin', e=>{ const el = e.target.closest && e.target.closest('[data-tip]'); if(el){ const r = el.getBoundingClientRect(); showTip(el, r.left+r.width/2, r.top); } });
+document.addEventListener('focusout', ()=>hideTip());
+document.addEventListener('keydown', e=>{
+  if((e.key==='Enter' || e.key===' ') && e.target.matches && e.target.matches('[data-go]') && e.target.tagName!=='BUTTON'){ e.preventDefault(); _ptr='key'; e.target.click(); }
+});
+document.addEventListener('click', e=>{
+  const el = e.target.closest && e.target.closest('[data-go]'); if(!el) return;
+  if(_ptr==='touch' && el.getAttribute('data-tip') && _armed!==el){   // first tap shows the tooltip, second tap opens the records
+    _armed = el; const r = el.getBoundingClientRect(); showTip(el, r.left+r.width/2, r.top, true); return;
+  }
+  hideTip(); _armed = null; chartGo(el.getAttribute('data-go'));
+});
+function historyViewId(){ return currentUser.role==='admin' ? 'admin-history' : 'oic-history'; }
+function chartGo(qs){
+  const p = new URLSearchParams(qs), to = p.get('to') || 'hist';
+  const admin = currentUser.role==='admin';
+  if(to==='sections'){ navigate('admin-sections'); }
+  else if(to==='users'){ settingsTab='users'; navigate('admin-settings'); }
+  else if(to==='mysections'){ const el = document.getElementById('my-sections'); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
+  else if(to==='ongoing'){ if(admin){ const el = document.getElementById('dash-upcoming'); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); } else navigate('oic-gi'); }
+  else if(to==='schedules'){
+    if(admin){
+      scheduleFilters = {day:p.get('day')||'', year:'', section:p.get('section')||'', status:''};
+      navigate('admin-schedules');
+    } else navigate('oic-schedule');
+  } else {
+    activeFilters.history = {section:p.get('section')||'', status:p.get('status')||'', oic:p.get('oic')||'', date:p.get('date')||''};
+    navigate(historyViewId());
+  }
+}
+
+/* ---------- dashboards ---------- */
+function setDash(k, v){
+  if(k==='trend') v = Number(v);
+  if(k==='showAllSec' || k==='showAllOic') v = !!v;
+  DASH[k] = v; render();
+}
+function toggleDashFilters(){ DASH.filtersOpen = !DASH.filtersOpen; render(); }
+function resetDashFilters(){ Object.assign(DASH, {period:'month', year:'', section:'', oic:'', status:''}); render(); }
+function activeFilterCount(){ return ['year','section','oic','status'].filter(k=>DASH[k]).length + (DASH.period!=='month' ? 1 : 0); }
+function filterBar(ctx){
+  const sel = (id,label,key,opts)=>`<div class="fgroup"><label for="${id}">${label}</label><select id="${id}" onchange="setDash('${key}', this.value)">${opts.map(([v,l])=>`<option value="${esc(v)}" ${String(DASH[key])===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select></div>`;
+  const period = sel('f-period','Period','period', PERIODS);
+  if(ctx.isOic) return `<div class="card filter-bar"><div class="fb-head"><span class="fb-hint">Period for the status and section charts.</span></div><div class="fb-body open" style="grid-template-columns:minmax(0,260px)">${period}</div></div>`;
+  const years = [...new Set(sections.map(s=>s.year).filter(Boolean))].sort();
+  const secs = sections.filter(s=>!DASH.year || String(s.year)===String(DASH.year)).slice().sort((a,b)=>a.name.localeCompare(b.name));
+  const oics = users.filter(u=>u.role==='oic').slice().sort((a,b)=>a.name.localeCompare(b.name));
+  const n = activeFilterCount();
+  return `<div class="card filter-bar">
+    <div class="fb-head">
+      <button type="button" class="btn btn-ghost btn-sm fb-toggle" onclick="toggleDashFilters()" aria-expanded="${DASH.filtersOpen}">${UI_ICONS.filter.replace('<svg','<svg width="15" height="15"')} Filters${n?` <span class="badge-count">${n}</span>`:''}</button>
+      <span class="fb-hint">Filters apply to the charts below (the cards above always show today, system-wide).</span>
+      ${n?`<button type="button" class="btn btn-ghost btn-sm" onclick="resetDashFilters()">Reset</button>`:''}
+    </div>
+    <div class="fb-body ${DASH.filtersOpen?'open':''}">
+      ${period}
+      ${sel('f-year','Year level','year', [['','All years'], ...years.map(y=>[String(y),'Year '+y])])}
+      ${sel('f-section','Section','section', [['','All sections'], ...secs.map(s=>[s.id,s.name])])}
+      ${sel('f-oic','Officer in Charge','oic', [['','All OICs'], ...oics.map(u=>[u.id,u.name])])}
+      ${sel('f-status','Status','status', [['','All statuses'], ...STATUS_ORDER.map(k=>[k,STATUS_META[k].label])])}
+    </div></div>`;
+}
+function sortSelect(key){
+  return `<select class="select-input" aria-label="Sort" onchange="setDash('${key}', this.value)">${[['scheduled','Most scheduled'],['completed','Most completed'],['missed','Most missed'],['rate','Completion rate']].map(([v,l])=>`<option value="${v}" ${DASH[key]===v?'selected':''}>${l}</option>`).join('')}</select>`;
+}
+function dashSkeleton(){
+  return `${pageHero('Loading your Ground Improvement data…')}
+    <div class="kpi-grid">${'<div class="skeleton sk-kpi"></div>'.repeat(6)}</div>
+    <div class="dash-row cols-2-1"><div class="skeleton sk-chart"></div><div class="skeleton sk-chart"></div></div>
+    <div class="skeleton sk-chart" style="margin-bottom:16px"></div>`;
+}
+function dataErrorStrip(){
+  const bad = Object.keys(dataErrors).filter(k=>dataErrors[k]);
+  if(!bad.length) return '';
+  return `<div class="alert-strip warn" role="alert">${UI_ICONS.alert}<span>Some data couldn't be loaded (${bad.join(', ')}). Charts may be incomplete — check your connection or permissions.</span></div>`;
+}
+const DATA_NOTE = `<p class="data-note">Counts come from recorded Ground Improvement sessions, plus today's and upcoming slots from active schedules. A slot becomes "Missed" once the grace period passes with no session started. Past days only count recorded sessions. All dates use Philippine time (Asia/Manila).</p>`;
+
+/* upcoming + recent panels */
+function slotTime(r){ return r.sched ? (r.sched.start||'99:99') : ((r.session && r.session.scheduledStart) ? new Date(r.session.scheduledStart).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:TZ}) : '99:99'); }
+function upcomingPanel(ctx){
+  const t = todayStr();
+  const list = buildRecords(t, dAdd(t,6), ctx.scope)
+    .filter(r=>r.kind==='slot' || r.status==='ongoing')
+    .sort((a,b)=> a.date.localeCompare(b.date) || slotTime(a).localeCompare(slotTime(b)) || sectionName(a.sectionId).localeCompare(sectionName(b.sectionId)))
+    .slice(0,8);
+  const dayWord = d => d===t ? 'Today' : d===dAdd(t,1) ? 'Tomorrow' : DAY_NAMES[dDow(d)];
+  const rows = list.map(r=>{
+    const sec = sections.find(s=>s.id===r.sectionId);
+    const timeLbl = r.sched ? scheduleTimeLabel(r.sched) : (r.session && r.session.scheduledStart ? fmtTimeFromDate(r.session.scheduledStart) : '');
+    const live = r.live || (r.session && r.session.status==='ongoing' ? {status:'ongoing'} : null);
+    const pill = statusPill(live ? live.status : 'upcoming');
+    const canCover = currentUser.role==='admin' && r.date===t && r.kind==='slot';
+    return `<div class="list-row" style="cursor:default">
+      <div class="row gap-12"><div class="avatar-sm">${esc(initials(sectionName(r.sectionId)))}</div>
+        <div><div class="sec">${esc(sectionName(r.sectionId))}</div><div class="meta">${dayWord(r.date)} · ${esc(timeLbl)} · ${esc(sec?sectionOicName(sec):'')}</div></div></div>
+      <div class="row gap-8">${canCover ? `<button class="btn btn-ghost btn-sm" onclick="startGi('${r.sectionId}', true)" title="Start this section's GI yourself if the assigned OIC is absent">Start for OIC</button>` : ''}${pill}</div></div>`;
+  }).join('');
+  return `<section class="card list-card" id="dash-upcoming"><div class="list-head"><h3 class="chart-title">Upcoming GI schedules</h3><span class="chart-sub">Next 7 days</span></div>
+    ${rows || `<div class="empty-state" style="padding:26px 10px"><span class="icon">🌿</span>No upcoming Ground Improvement in the next 7 days.</div>`}</section>`;
+}
+function recentPanel(ctx){
+  const list = sessions.filter(s=>(!ctx.scope || ctx.scope.has(s.sectionId)) && s.status!=='cancelled')
+    .slice().sort((a,b)=> (b.date.localeCompare(a.date)) || ((b.actualStart||b.scheduledStart||0)-(a.actualStart||a.scheduledStart||0))).slice(0,8);
+  const rows = list.map(s=>{
+    const when = s.actualStart ? fmtTimeFromDate(s.actualStart) : (s.scheduledStart ? fmtTimeFromDate(s.scheduledStart)+' (scheduled)' : '');
+    return `<button type="button" class="list-row" data-go="${esc('date='+s.date+'&section='+encodeURIComponent(s.sectionId))}">
+      <div class="row gap-12"><div class="avatar-sm">${esc(initials(sectionName(s.sectionId)))}</div>
+        <div><div class="sec">${esc(sectionName(s.sectionId))}</div><div class="meta">${longDate(s.date)} · ${esc(when)} · ${esc(s.oicName||'Unassigned')}</div></div></div>
+      ${statusPill(s.status)}</button>`;
+  }).join('');
+  return `<section class="card list-card"><div class="list-head"><h3 class="chart-title">Recent activity records</h3><button type="button" class="more-link" style="margin:0" onclick="navigate('${historyViewId()}')">View all →</button></div>
+    ${rows || `<div class="empty-state" style="padding:26px 10px"><span class="icon">📭</span>No activity recorded yet.</div>`}</section>`;
+}
+function missedStrip(t){
+  if(!t.missed) return '';
+  return `<div class="alert-strip" role="alert">${UI_ICONS.alert}<span>${t.missed} Ground Improvement session${t.missed===1?' was':'s were'} missed today.</span><button type="button" class="btn btn-ghost btn-sm" data-go="${esc('status=missed&date='+todayStr()+filtGo())}">View</button></div>`;
+}
+
+function renderAdminDashboard(){
+  if(isDataLoading()) return dashSkeleton();
+  const ctx = dashCtx(), k = kpiRow(ctx);
+  const sub = k.t.total ? `${k.t.total} Ground Improvement session${k.t.total===1?'':'s'} scheduled today — ${k.t.completed} completed, ${k.t.ongoing} ongoing.` : 'No Ground Improvement is scheduled today.';
+  const [ws,we] = periodRange(DASH.week==='this'?'this-week':DASH.week==='last'?'last-week':'month');
+  return `${pageHero(sub)}${dataErrorStrip()}${k.html}${missedStrip(k.t)}${filterBar(ctx)}
+    <div class="dash-row cols-2-1">
+      ${chartCard({id:'weekly', title:'Weekly GI activity', sub:esc(weeklyData(ctx).label), controls:seg([['this','This Week'],['last','Last Week'],['month','This Month']], DASH.week, 'setWeek'), legend:legendHTML([['sched','Scheduled'],['done','Completed'],['miss','Missed']])})}
+      ${chartCard({id:'status', title:'Activity status', sub:periodLabel(DASH.period)})}
+    </div>
+    <div class="dash-row">
+      ${chartCard({id:'trend', title:'Daily activity trend', sub:'Last '+DASH.trend+' days', controls:seg([[7,'7 days'],[30,'30 days'],[90,'90 days']], DASH.trend, 'setTrend'), legend:legendHTML([['sched','Scheduled'],['done','Completed'],['miss','Missed']])})}
+    </div>
+    <div class="dash-row cols-1-1">
+      ${chartCard({id:'sections', title:'Section performance', sub:periodLabel(DASH.period)+' · bar length = scheduled activities', controls:sortSelect('secSort'), legend:legendHTML(STATUS_ORDER.map(s=>[STATUS_META[s].cls, STATUS_META[s].label]))})}
+      ${chartCard({id:'oics', title:'OIC workload overview', sub:periodLabel(DASH.period)+' · assigned, completed and missed activities', controls:sortSelect('oicSort'), legend:legendHTML(STATUS_ORDER.map(s=>[STATUS_META[s].cls, STATUS_META[s].label]))})}
+    </div>
+    <div class="dash-row cols-1-1">${upcomingPanel(ctx)}${recentPanel(ctx)}</div>${DATA_NOTE}`;
+}
+function setWeek(v){ DASH.week = v; render(); }
+function setTrend(v){ DASH.trend = Number(v); render(); }
+
+function renderOicHome(){
+  const mine = myOicSections();
+  if(!mine.length) return pageHero('No section is assigned to you yet.') +
+    `<div class="card panel"><div class="empty-state"><span class="icon">🗂️</span>No section is currently assigned to you.</div></div>`;
+  if(isDataLoading()) return dashSkeleton();
+  const ctx = dashCtx(), k = kpiRow(ctx);
+  const rows = mine.map(sec=>({sec, live:liveStatus(sec)}));
+  const needNow = rows.filter(r=>['ready','ongoing','late'].includes(r.live.status)).length;
+  const sub = needNow ? `${needNow} section${needNow===1?'':'s'} ${needNow===1?'needs':'need'} your attention right now.` : `You're the Officer in Charge of ${mine.length} section${mine.length===1?'':'s'}.`;
+  const cards = rows.map(({sec,live})=>{
+    const day = live.sched ? live.sched.day : '—', time = live.sched ? scheduleTimeLabel(live.sched) : 'Not set yet', length = live.sched ? `${live.sched.duration} min` : '—';
+    return `<div class="card sec-card" onclick="navigate('oic-gi')">
+      <div class="row between gap-12"><div><div class="sec-name">${esc(sec.name)}</div><div class="sec-sub">Year ${esc(sec.year)}</div></div>${statusPill(live.status)}</div>
+      <div class="sec-meta"><div><span>Day</span><b>${esc(day)}</b></div><div><span>Time</span><b>${esc(time)}</b></div><div><span>Length</span><b>${esc(length)}</b></div></div>
+      <div class="sec-link">Open GI timer →</div></div>`;
+  }).join('');
+  return `${pageHero(sub)}${dataErrorStrip()}${k.html}${missedStrip(k.t)}
+    <div class="section-title" id="my-sections">My sections</div><div class="sec-grid">${cards}</div>
+    ${filterBar(ctx)}
+    <div class="dash-row cols-2-1">
+      ${chartCard({id:'weekly', title:'Weekly summary', sub:esc(weeklyData(ctx).label), controls:seg([['this','This Week'],['last','Last Week'],['month','This Month']], DASH.week, 'setWeek'), legend:legendHTML([['sched','Scheduled'],['done','Completed'],['miss','Missed']])})}
+      ${chartCard({id:'status', title:'Activity status', sub:periodLabel(DASH.period)})}
+    </div>
+    <div class="dash-row">${chartCard({id:'sections', title:'Completion by section', sub:periodLabel(DASH.period)+' · your assigned sections', controls:sortSelect('secSort'), legend:legendHTML(STATUS_ORDER.map(s=>[STATUS_META[s].cls, STATUS_META[s].label]))})}</div>
+    <div class="dash-row cols-1-1">${upcomingPanel(ctx)}${recentPanel(ctx)}</div>${DATA_NOTE}`;
+}
+
+/* ---------- menus (compact action menus on cards) ---------- */
+function toggleMenu(btn, ev){
+  if(ev) ev.stopPropagation();
+  const m = btn.closest('.menu'), was = m.classList.contains('open');
+  document.querySelectorAll('.menu.open').forEach(x=>x.classList.remove('open'));
+  if(!was) m.classList.add('open');
+  btn.setAttribute('aria-expanded', String(!was));
+}
+document.addEventListener('click', e=>{ if(!e.target.closest || !e.target.closest('.menu')) document.querySelectorAll('.menu.open').forEach(x=>x.classList.remove('open')); });
+
+/* ---------- SECTIONS: cards ---------- */
+function sectionCards(){
+  const q = sectionSearchQuery.trim().toLowerCase();
+  let list = q ? sections.filter(sec=>sec.name.toLowerCase().includes(q) || sectionOicName(sec).toLowerCase().includes(q)) : sections.slice();
+  list.sort((a,b)=>{
+    if(sectionSortBy==='year') return a.year-b.year || a.name.localeCompare(b.name);
+    if(sectionSortBy==='name') return a.name.localeCompare(b.name);
+    if(sectionSortBy==='oic') return sectionOicName(a).localeCompare(sectionOicName(b)) || a.name.localeCompare(b.name);
+    return 0;
+  });
+  if(!list.length) return `<div class="empty-state card" style="grid-column:1/-1"><span class="icon">🔎</span>${q ? `No sections match "${esc(sectionSearchQuery)}".` : 'No sections yet. Tap “Add Section” to create one.'}</div>`;
+  return list.map(sec=>{
+    const sc = scheduleFor(sec.id);
+    const sched = sc ? `<div class="sc-sched">${DASH_ICONS.scheduled}<div><div class="t">${esc(sc.day)} · ${esc(scheduleTimeLabel(sc))}</div><div class="s">${esc(sc.duration)} min${sc.active?'':' · schedule disabled'}</div></div></div>`
+                     : `<div class="sc-sched none">${DASH_ICONS.scheduled}<span>No schedule assigned yet</span></div>`;
+    return `<article class="card sc-card ${sec.active?'':'off'}">
+      <div class="sc-head">
+        <div class="avatar-sm">${esc(initials(sec.name))}</div>
+        <div class="sc-title"><div class="sc-name">${esc(sec.name)}</div><div class="sc-chips"><span class="chip">Year ${esc(sec.year)}</span>${sec.active?'<span class="pill pill-completed">Active</span>':'<span class="pill pill-cancelled">Inactive</span>'}</div></div>
+      </div>
+      <div class="sc-row">${DASH_ICONS.oics}<span>Officer in Charge</span><b>${esc(sectionOicName(sec))}</b></div>
+      ${sched}
+      <div class="sc-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openSectionModal('${sec.id}')">${UI_ICONS.edit.replace('<svg','<svg width="15" height="15"')} Edit</button>
+        <div class="menu"><button class="icon-btn sm" aria-label="More actions for ${esc(sec.name)}" aria-haspopup="menu" aria-expanded="false" onclick="toggleMenu(this,event)">${UI_ICONS.dots}</button>
+          <div class="menu-pop" role="menu">
+            <button role="menuitem" onclick="confirmToggleSection('${sec.id}')">${sec.active?UI_ICONS.pause:UI_ICONS.play}${sec.active?'Disable section':'Enable section'}</button>
+            <button role="menuitem" class="danger" onclick="confirmDeleteSection('${sec.id}')">${UI_ICONS.trash}Delete section</button>
+          </div></div>
+      </div></article>`;
+  }).join('');
+}
+function confirmToggleSection(id){
+  const s = sections.find(x=>x.id===id); if(!s) return;
+  document.querySelectorAll('.menu.open').forEach(x=>x.classList.remove('open'));
+  if(!s.active){ toggleSection(id); return; }
+  showModal(`<h3>Disable section?</h3>
+    <div class="msub"><b>${esc(s.name)}</b> will be marked inactive and left out of today's and upcoming Ground Improvement. Existing history is kept. You can enable it again any time.</div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-danger" onclick="toggleSection('${id}'); closeModal();">Disable</button></div>`);
+}
+function filterSections(v){ sectionSearchQuery = v; const el = document.getElementById('sections-list'); if(el) el.innerHTML = sectionCards(); }
+function sortSections(v){ sectionSortBy = v; const el = document.getElementById('sections-list'); if(el) el.innerHTML = sectionCards(); }
+function renderAdminSections(){
+  return `
+    <div class="row between" style="margin-bottom:16px;">
+      <div class="section-title" style="margin:0;">Sections (${sections.length})</div>
+      <button class="btn btn-primary" onclick="openSectionModal(null)">+ Add Section</button>
+    </div>
+    <div class="toolbar">
+      <input class="search-input" placeholder="Search by section or OIC…" aria-label="Search sections" value="${esc(sectionSearchQuery)}" oninput="filterSections(this.value)">
+      <select class="select-input" aria-label="Sort sections" onchange="sortSections(this.value)">
+        <option value="year" ${sectionSortBy==='year'?'selected':''}>Sort: Year Level</option>
+        <option value="name" ${sectionSortBy==='name'?'selected':''}>Sort: Section Name</option>
+        <option value="oic" ${sectionSortBy==='oic'?'selected':''}>Sort: OIC Name</option>
+      </select>
+    </div>
+    <div class="sc-grid" id="sections-list">${sectionCards()}</div>`;
+}
+
+/* ---------- SCHEDULES: cards, filters, conflict detection ---------- */
+let scheduleFilters = {day:'', year:'', section:'', status:''};
+let schedFiltersOpen = false;
+function toggleSchedFilters(){ schedFiltersOpen = !schedFiltersOpen; const b = document.getElementById('sf-body'); if(b) b.classList.toggle('open', schedFiltersOpen); const t = document.getElementById('sf-toggle'); if(t) t.setAttribute('aria-expanded', String(schedFiltersOpen)); }
+function schedWindow(sc){
+  if(!sc.start) return null;
+  const [h,m] = sc.start.split(':').map(Number), s = h*60+m;
+  let e = s + (Number(sc.duration)||30);
+  if(sc.end){ const [eh,em] = sc.end.split(':').map(Number); if(eh*60+em > s) e = eh*60+em; }
+  return [s,e];
+}
+// Two active schedules conflict when the same OIC is assigned to both sections on the same day with overlapping times.
+function findConflicts(sc, all){
+  const w = schedWindow(sc); if(!w) return [];
+  const sec = sections.find(s=>s.id===sc.sectionId); if(!sec || !sec.oicId) return [];
+  return all.filter(o=>{
+    if(o.id===sc.id || !o.active || o.day!==sc.day) return false;
+    const os = sections.find(s=>s.id===o.sectionId); if(!os || os.oicId!==sec.oicId) return false;
+    const ow = schedWindow(o); return ow && w[0]<ow[1] && ow[0]<w[1];
+  });
+}
+function conflictMap(){ const m = new Map(); schedules.forEach(sc=>{ if(sc.active) m.set(sc.id, findConflicts(sc, schedules)); }); return m; }
+function scheduleList(){
+  const q = scheduleSearchQuery.trim().toLowerCase(), f = scheduleFilters, cm = conflictMap();
+  const yearOf = sc=>{ const s = sections.find(x=>x.id===sc.sectionId); return s ? s.year : 999; };
+  let list = schedules.filter(sc=>{
+    if(q && !(sectionName(sc.sectionId).toLowerCase().includes(q) || sc.day.toLowerCase().includes(q))) return false;
+    if(f.day && sc.day!==f.day) return false;
+    if(f.year && String(yearOf(sc))!==String(f.year)) return false;
+    if(f.section && sc.sectionId!==f.section) return false;
+    if(f.status==='active' && !sc.active) return false;
+    if(f.status==='disabled' && sc.active) return false;
+    if(f.status==='conflict' && !(cm.get(sc.id)||[]).length) return false;
+    return true;
+  });
+  const DAY_ORDER = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  list.sort((a,b)=>{
+    const nm = sectionName(a.sectionId).localeCompare(sectionName(b.sectionId));
+    if(scheduleSortBy==='year') return yearOf(a)-yearOf(b) || nm;
+    if(scheduleSortBy==='section') return nm;
+    if(scheduleSortBy==='day') return DAY_ORDER.indexOf(a.day)-DAY_ORDER.indexOf(b.day) || (a.start||'99').localeCompare(b.start||'99') || nm;
+    if(scheduleSortBy==='time') return (a.start||'99').localeCompare(b.start||'99') || nm;
+    return 0;
+  });
+  const total = schedules.length;
+  const countHTML = `${list.length===total ? total+' schedule'+(total===1?'':'s') : list.length+' of '+total+' schedules'}`;
+  if(!list.length) return {count:countHTML, html:`<div class="empty-state card" style="grid-column:1/-1"><span class="icon">🔎</span>${total ? 'No schedules match these filters.' : 'No schedules yet. Tap “Add Schedule” to create one.'}</div>`};
+  const html = list.map(sc=>{
+    const sec = sections.find(s=>s.id===sc.sectionId), conf = cm.get(sc.id)||[];
+    const timeBlock = sc.start
+      ? `<div class="sch-time">${esc(fmtTime12(sc.start))}</div><div class="sch-end">${sc.end?`to <b>${esc(fmtTime12(sc.end))}</b>`:'no end time set'}</div>`
+      : `<div class="sch-time note">${esc(sc.note||'Time to be set')}</div><div class="sch-end">exact time not set yet</div>`;
+    const confChip = conf.length ? `<span class="chip warn" title="Same OIC is also scheduled at an overlapping time: ${esc(conf.map(c=>sectionName(c.sectionId)).join(', '))}">${UI_ICONS.alert}Overlaps ${esc(conf.map(c=>sectionName(c.sectionId)).join(', '))}</span>` : '';
+    return `<article class="card sch-card ${sc.active?'':'off'} ${conf.length?'has-conflict':''}">
+      <div class="sch-top"><span class="chip brand">${esc(sc.day)}</span>${sc.active?'<span class="pill pill-completed">Active</span>':'<span class="pill pill-cancelled">Disabled</span>'}</div>
+      <div>${timeBlock}</div>
+      <div class="sch-sec"><div class="avatar-sm">${esc(initials(sectionName(sc.sectionId)))}</div><div><div class="nm">${esc(sectionName(sc.sectionId))}</div><div class="sub">${sec?'Year '+esc(sec.year)+' · '+esc(sectionOicName(sec)):''}</div></div></div>
+      <div class="sch-meta"><span class="chip">${DASH_ICONS.ongoing}${esc(sc.duration)} min</span>${sc.recurring?'<span class="chip">Weekly</span>':''}${confChip}</div>
+      <div class="sc-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openScheduleModal('${sc.id}')">${UI_ICONS.edit.replace('<svg','<svg width="15" height="15"')} Edit</button>
+        <div class="menu"><button class="icon-btn sm" aria-label="More actions" aria-haspopup="menu" aria-expanded="false" onclick="toggleMenu(this,event)">${UI_ICONS.dots}</button>
+          <div class="menu-pop" role="menu">
+            <button role="menuitem" onclick="confirmToggleSchedule('${sc.id}')">${sc.active?UI_ICONS.pause:UI_ICONS.play}${sc.active?'Disable schedule':'Enable schedule'}</button>
+            <button role="menuitem" class="danger" onclick="confirmDeleteSchedule('${sc.id}')">${UI_ICONS.trash}Delete schedule</button>
+          </div></div>
+      </div></article>`;
+  }).join('');
+  return {count:countHTML, html};
+}
+function confirmToggleSchedule(id){
+  const sc = schedules.find(s=>s.id===id); if(!sc) return;
+  document.querySelectorAll('.menu.open').forEach(x=>x.classList.remove('open'));
+  if(!sc.active){ toggleSchedule(id); return; }
+  showModal(`<h3>Disable schedule?</h3>
+    <div class="msub">The ${esc(sc.day)} schedule for <b>${esc(sectionName(sc.sectionId))}</b> will stop appearing as upcoming and won't be marked missed. History is kept. You can enable it again any time.</div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-danger" onclick="toggleSchedule('${id}'); closeModal();">Disable</button></div>`);
+}
+function refreshScheduleList(){
+  const r = scheduleList(), el = document.getElementById('schedules-list'), c = document.getElementById('sched-count');
+  if(el) el.innerHTML = r.html; if(c) c.textContent = r.count;
+}
+function filterSchedules(v){ scheduleSearchQuery = v; refreshScheduleList(); }
+function sortSchedules(v){ scheduleSortBy = v; refreshScheduleList(); }
+function setSchedFilter(k,v){ scheduleFilters[k] = v; refreshScheduleList(); const b = document.getElementById('sched-clear'); if(b) b.style.display = Object.values(scheduleFilters).some(Boolean) ? '' : 'none'; }
+function clearSchedFilters(){ scheduleFilters = {day:'', year:'', section:'', status:''}; scheduleSearchQuery=''; render(true); }
+function renderAdminSchedules(){
+  const f = scheduleFilters, r = scheduleList(), cm = conflictMap();
+  const nConf = [...cm.values()].filter(a=>a.length).length;
+  const years = [...new Set(sections.map(s=>s.year).filter(Boolean))].sort();
+  const secs = sections.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  const opt = (v,l,cur)=>`<option value="${esc(v)}" ${String(cur)===String(v)?'selected':''}>${esc(l)}</option>`;
+  const anyF = Object.values(f).some(Boolean) || scheduleSearchQuery;
+  const nActiveF = Object.values(f).filter(Boolean).length;
+  return `
+    <div class="row between" style="margin-bottom:6px;">
+      <div class="section-title" style="margin:0;">All Schedules</div>
+      <button class="btn btn-primary" onclick="openScheduleModal(null)">+ Add Schedule</button>
+    </div>
+    <div class="list-count" id="sched-count">${r.count}</div>
+    ${nConf ? `<div class="alert-strip warn" role="status">${UI_ICONS.alert}<span>${nConf} schedule${nConf===1?'':'s'} overlap${nConf===1?'s':''} with another schedule for the same OIC.</span><button type="button" class="btn btn-ghost btn-sm" onclick="setSchedFilter('status','conflict'); render(true);">Review</button></div>` : ''}
+    <div class="toolbar">
+      <input class="search-input" placeholder="Search by section or day…" aria-label="Search schedules" value="${esc(scheduleSearchQuery)}" oninput="filterSchedules(this.value)">
+      <select class="select-input" aria-label="Sort schedules" onchange="sortSchedules(this.value)">
+        ${opt('year','Sort: Year Level',scheduleSortBy)}${opt('section','Sort: Section Name',scheduleSortBy)}${opt('day','Sort: Day',scheduleSortBy)}${opt('time','Sort: Start Time',scheduleSortBy)}
+      </select>
+      <button type="button" class="btn btn-ghost btn-sm fb-toggle" id="sf-toggle" aria-expanded="${schedFiltersOpen}" onclick="toggleSchedFilters()">${UI_ICONS.filter.replace('<svg','<svg width="15" height="15"')} Filters${nActiveF?` <span class="badge-count">${nActiveF}</span>`:''}</button>
+    </div>
+    <div class="toolbar sf-body ${schedFiltersOpen?'open':''}" id="sf-body">
+      <select class="select-input" aria-label="Filter by day" onchange="setSchedFilter('day',this.value)">${opt('','All days',f.day)}${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map(d=>opt(d,d,f.day)).join('')}</select>
+      <select class="select-input" aria-label="Filter by year level" onchange="setSchedFilter('year',this.value)">${opt('','All years',f.year)}${years.map(y=>opt(String(y),'Year '+y,f.year)).join('')}</select>
+      <select class="select-input" aria-label="Filter by section" onchange="setSchedFilter('section',this.value)">${opt('','All sections',f.section)}${secs.map(s=>opt(s.id,s.name,f.section)).join('')}</select>
+      <select class="select-input" aria-label="Filter by status" onchange="setSchedFilter('status',this.value)">${opt('','All statuses',f.status)}${opt('active','Active',f.status)}${opt('disabled','Disabled',f.status)}${opt('conflict','Has overlap',f.status)}</select>
+      <button type="button" class="btn btn-ghost btn-sm" id="sched-clear" style="${anyF?'':'display:none'}" onclick="clearSchedFilters()">Clear</button>
+    </div>
+    <div class="sc-grid" id="schedules-list">${r.html}</div>`;
+}
+
+
+function todayStr(){ return new Intl.DateTimeFormat('en-CA',{timeZone:TZ, year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date()); }
+function scheduledStartToday(schedule){
+  if(schedule.day !== DAY_NAMES[todayDow()]) return null;
+  if(!schedule.start) return null;
+  return zonedMs(todayStr(), schedule.start);
+}
+function warnConflicts(names){
+  names = Array.from(new Set(names)); if(!names.length) return;
+  setTimeout(()=>toast('Heads-up: '+names.join(', ')+' have the same OIC at overlapping times. Review them in Schedules.', 'warn'), 700);
+}
+// A render triggered by a timer or a live database update must never close a dropdown or steal
+// focus from a field the person is using; it waits until they are done.
+function renderSoft(){
+  const root = $('#view-root'), ae = document.activeElement;
+  if(ae && root && root.contains(ae) && /^(SELECT|INPUT|TEXTAREA)$/.test(ae.tagName)){ renderDeferred = true; return; }
+  render();
+}
+document.addEventListener('focusout', ()=>{
+  if(!renderDeferred) return;
+  setTimeout(()=>{
+    const root = $('#view-root'), ae = document.activeElement;
+    if(!(ae && root && root.contains(ae) && /^(SELECT|INPUT|TEXTAREA)$/.test(ae.tagName))){ renderDeferred = false; render(); }
+  }, 60);
+});
+
 /* ---------------------------- THEME + UI HELPERS (v2) ---------------------------- */
 const ICON_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const ICON_EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 19c-6.4 0-10-7-10-7a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A9.7 9.7 0 0 1 12 4c6.4 0 10 7 10 7a18.6 18.6 0 0 1-2.2 3.2M1 1l22 22"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/></svg>';
@@ -2543,7 +3427,7 @@ function getTheme(){ return document.documentElement.getAttribute('data-theme')=
 function applyTheme(t, persist){
   document.documentElement.setAttribute('data-theme', t);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if(meta) meta.setAttribute('content', t==='dark' ? '#080B14' : '#F4F5FA');
+  if(meta) meta.setAttribute('content', t==='dark' ? '#0A1022' : '#F4F5FA');
   if(persist){ try{ localStorage.setItem('gims-theme', t); }catch(e){} }
 }
 function toggleTheme(){ applyTheme(getTheme()==='dark' ? 'light' : 'dark', true); }
